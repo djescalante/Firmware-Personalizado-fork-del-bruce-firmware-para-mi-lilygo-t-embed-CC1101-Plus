@@ -27,6 +27,7 @@
 #include "modules/wifi/dual_band_analyzer.h"
 #endif
 #include "modules/wifi/jam_detect.h"
+#include "modules/wifi/twin_detect.h"
 #include "modules/wifi/wifi_recover.h"
 #endif
 
@@ -84,6 +85,7 @@ void WifiMenu::optionsMenu() {
     options.push_back({"Dual Band Analyzer", dual_band_analyzer_setup});
 #endif
     options.push_back({"Jam Detect", jam_detect_setup});
+    options.push_back({"Twin Detect", twin_detect_menu});
 #if !defined(BRUCE_IQ_RECORD_UNAVAILABLE)
     options.push_back({"IQ Record", sdr_menu});
 #endif
