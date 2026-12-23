@@ -1,0 +1,74 @@
+---
+# Compila solo la T-Embed CC1101 (normal y Plus) en la rama personal mi-bruce.
+name: Mi Bruce (T-Embed CC1101)
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - mi-bruce
+  workflow_dispatch:
+
+env:
+  PIO_ENV: lilygo-t-embed-cc1101
+
+jobs:
+  build:
+    name: Build lilygo-t-embed-cc1101
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install build deps (multilib)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-multilib libc6-dev-i386
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            .pio/libdeps
+          key: mi-bruce-pio-${{ hashFiles('platformio.ini') }}
+
+      - name: Install dependencies
+        run: pip install platformio requests esptool intelhex
+
+      - name: Set version
+        run: |
+          sed -i "s/-DBRUCE_VERSION=/-DBRUCE_VERSION='\"${GITHUB_SHA::7}\"' ; /g" ./platformio.ini
+
+      - name: Compile
+        run: |
+          set -o pipefail
+          platformio run -e "$PIO_ENV" | tee "build-$PIO_ENV.log"
+
+      - name: Size summary
+        run: |
+          {
+            echo '```'
+            grep -E "^(RAM|Flash):" "build-$PIO_ENV.log" || true
+            ls -l Bruce-*.bin
+            sha256sum Bruce-*.bin
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bruce-${{ env.PIO_ENV }}-${{ github.sha }}
+          path: Bruce-*.bin
+          retention-days: 14
+          if-no-files-found: error
