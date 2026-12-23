@@ -63,6 +63,7 @@ void setEvilGatewayIp();
 void setRFModuleMenu();
 
 void setRFFreqMenu();
+void setRFFreqOffsetMenu();
 
 void setRFIDModuleMenu();
 

@@ -84,13 +84,12 @@ const float subghz_frequency_list[] = {
     928.000f
 };
 
-uint8_t
-cc1101InterpolateFsctrl0(float frequency, float minFreq, float maxFreq, uint8_t minValue, uint8_t maxValue) {
-    if (frequency <= minFreq) return minValue;
-    if (frequency >= maxFreq) return maxValue;
-
-    const float ratio = (frequency - minFreq) / (maxFreq - minFreq);
-    return uint8_t(minValue + (ratio * float(maxValue - minValue)) + 0.5f);
+// FSCTRL0.FREQOFF is a signed trim added to the carrier, in steps of 26 MHz / 2^14 (~1.587 kHz).
+// The SmartRC defaults (24..79) shift the carrier by +38..+125 kHz, so only the user's own trim
+// is applied here. See https://github.com/BruceDevices/firmware/issues/3187
+static uint8_t cc1101FreqOffsetReg() {
+    const long steps = lroundf(bruceConfigPins.rfFreqOffset * 16384.0f / 26000.0f);
+    return (uint8_t)(int8_t)constrain(steps, -128L, 127L);
 }
 
 void cc1101WaitForIdle() {
@@ -102,21 +101,17 @@ void cc1101WaitForIdle() {
 }
 
 void cc1101ApplyPreciseCalibration(float frequency, bool isTx) {
-    uint8_t fsctrl0 = 0x00;
+    const uint8_t fsctrl0 = cc1101FreqOffsetReg();
     uint8_t test0 = 0x09;
     bool highVco = true;
 
     if (frequency >= 280.0f && frequency <= 348.0f) {
-        fsctrl0 = cc1101InterpolateFsctrl0(frequency, 280.0f, 348.0f, 24, 28);
         highVco = frequency >= 322.88f;
     } else if (frequency >= 387.0f && frequency <= 464.0f) {
-        fsctrl0 = cc1101InterpolateFsctrl0(frequency, 387.0f, 464.0f, 31, 38);
         highVco = frequency >= 430.50f;
     } else if (frequency >= 779.0f && frequency <= 899.99f) {
-        fsctrl0 = cc1101InterpolateFsctrl0(frequency, 779.0f, 899.99f, 65, 76);
         highVco = frequency >= 861.0f;
     } else if (frequency >= 900.0f && frequency <= 928.0f) {
-        fsctrl0 = cc1101InterpolateFsctrl0(frequency, 900.0f, 928.0f, 77, 79);
         highVco = true;
     } else {
         return;
@@ -291,10 +286,9 @@ bool initRfModule(String mode, float frequency) {
             ELECHOUSE_cc1101.setRxBW(256); // generic profile for scan/hopping
             ELECHOUSE_cc1101.setDRate(50);
         }
-        ELECHOUSE_cc1101.setClb(1, 24, 28); // Keep upstream 315 MHz FSCTRL0 range
-        ELECHOUSE_cc1101.setClb(2, 31, 38); // Keep upstream 433 MHz FSCTRL0 range
-        ELECHOUSE_cc1101.setClb(3, 65, 76); // Keep upstream 868 MHz FSCTRL0 range
-        ELECHOUSE_cc1101.setClb(4, 77, 79); // Keep upstream 915 MHz FSCTRL0 range
+        // Same trim for every band, overriding the offsets built into the library
+        const uint8_t freqOffset = cc1101FreqOffsetReg();
+        for (uint8_t band = 1; band <= 4; band++) ELECHOUSE_cc1101.setClb(band, freqOffset, freqOffset);
         // set modulation mode. 0 = 2-FSK, 1 = GFSK, 2 = ASK/OOK, 3 = 4-FSK, 4 = MSK.
         ELECHOUSE_cc1101.setModulation(2);
         // Format of RX and TX data.

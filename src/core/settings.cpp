@@ -792,6 +792,22 @@ void setRFFreqMenu() {
 }
 
 /*********************************************************************
+**  Function: setRFFreqOffsetMenu
+**  Fine trim (kHz) for the CC1101 crystal, applied to RX and TX
+**********************************************************************/
+void setRFFreqOffsetMenu() {
+    options = {};
+    int selected = 0;
+    for (int khz = -100; khz <= 100; khz += 5) {
+        if (khz <= bruceConfigPins.rfFreqOffset) selected = options.size();
+        String label = (khz > 0 ? "+" : "") + String(khz) + " kHz";
+        options.push_back({label.c_str(), [=]() { bruceConfigPins.setRfFreqOffset(khz); }});
+    }
+    loopOptions(options, selected);
+    options.clear();
+}
+
+/*********************************************************************
 **  Function: setRFIDModuleMenu
 **  Handles Menu to set the RFID module in use
 **********************************************************************/

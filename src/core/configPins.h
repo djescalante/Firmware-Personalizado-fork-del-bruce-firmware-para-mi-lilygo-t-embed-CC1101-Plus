@@ -251,6 +251,7 @@ public:
     float rfFreq = 433.92;
     int rfFxdFreq = 1;
     int rfScanRange = 3;
+    int rfFreqOffset = 0; // CC1101 crystal trim in kHz, added to every tuned frequency
 
     // iButton Pin
     int iButton = 0;
@@ -321,6 +322,8 @@ public:
     void setRfFxdFreq(float value);
     void setRfScanRange(int value, int fxdFreq = 0);
     void validateRfScanRangeValue();
+    void setRfFreqOffset(int value);
+    void validateRfFreqOffsetValue();
 
     // iButton
     void setiButtonPin(int value);

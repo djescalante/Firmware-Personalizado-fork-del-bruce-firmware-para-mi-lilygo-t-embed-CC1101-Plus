@@ -97,6 +97,9 @@ void BruceConfigPins::fromJson(JsonObject obj) {
         count++;
         log_e("Fail");
     }
+    // Optional: config files written by older versions don't have it.
+    rfFreqOffset = root["rfFreqOffset"] | 0;
+    validateRfFreqOffsetValue();
     if (!root["rfScanRange"].isNull()) {
         rfScanRange = root["rfScanRange"].as<int>();
     } else {
@@ -282,6 +285,7 @@ void BruceConfigPins::toJson(JsonObject obj) const {
     root["rfFreq"] = rfFreq;
     root["rfFxdFreq"] = rfFxdFreq;
     root["rfScanRange"] = rfScanRange;
+    root["rfFreqOffset"] = rfFreqOffset;
     root["bleName"] = bleName;
     root["rfidModule"] = rfidModule;
     root["gpsBaudrate"] = gpsBaudrate;
@@ -585,6 +589,16 @@ void BruceConfigPins::setRfScanRange(int value, int fxdFreq) {
 
 void BruceConfigPins::validateRfScanRangeValue() {
     if (rfScanRange < 0 || rfScanRange > 3) rfScanRange = 3;
+}
+
+void BruceConfigPins::setRfFreqOffset(int value) {
+    rfFreqOffset = value;
+    validateRfFreqOffsetValue();
+    saveFile();
+}
+
+void BruceConfigPins::validateRfFreqOffsetValue() {
+    if (rfFreqOffset < -100 || rfFreqOffset > 100) rfFreqOffset = 0;
 }
 
 void BruceConfigPins::setRfidModule(RFIDModules value) {
