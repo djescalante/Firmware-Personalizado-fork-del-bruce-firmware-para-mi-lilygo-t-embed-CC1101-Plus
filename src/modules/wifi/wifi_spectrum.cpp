@@ -2,8 +2,19 @@
 #include "wifi_spectrum.h"
 
 #include "core/display.h"
+#include "esp_wifi.h"
 #include <globals.h>
 #include <math.h>
+
+void wifiAllowChannels13() {
+    wifi_country_t country = {};
+    strcpy(country.cc, "01"); // world-wide
+    country.schan = 1;
+    country.nchan = 13;
+    country.policy = WIFI_COUNTRY_POLICY_MANUAL;
+    esp_err_t e = esp_wifi_set_country(&country);
+    if (e != ESP_OK) Serial.printf("[WiFi] set_country: %s\n", esp_err_to_name(e));
+}
 
 // Frequency axis in 0.1MHz units: ch1 = 2412.0MHz, 5MHz spacing, plus a small
 // margin on each side so the outer lobes are not cut too abruptly.
@@ -24,7 +35,7 @@ static void ws_build_shape() {
     for (int i = 0; i < WS_SHAPE_N; i++) {
         float d = 22.0f * i / (WS_SHAPE_N - 1); // MHz from the carrier
         float a;
-        if (d <= 11.0f) a = 0.5f * (1.0f + cosf(PI * d / 11.0f)); // main lobe
+        if (d <= 11.0f) a = 0.5f * (1.0f + cosf(PI * d / 11.0f));        // main lobe
         else a = 0.05f * (1.0f - cosf(2.0f * PI * (d - 11.0f) / 11.0f)); // side lobe
         ws_shape[i] = (uint8_t)(a * 255.0f + 0.5f);
     }
@@ -91,7 +102,9 @@ void WifiSpectrumView::animate(const uint8_t *level, const uint8_t *peak, uint8_
 
     // highlight the 22MHz slice the radio is parked on
     int plotW = _plot.width();
-    _plot.trace(_env, _envPeak, ws_col(ws_freq(curCh) - 110, plotW), ws_col(ws_freq(curCh) + 110, plotW), alert);
+    _plot.trace(
+        _env, _envPeak, ws_col(ws_freq(curCh) - 110, plotW), ws_col(ws_freq(curCh) + 110, plotW), alert
+    );
 }
 
 void WifiSpectrumView::commit(const uint8_t *level, uint8_t curCh) {

@@ -5,18 +5,21 @@
 #include "core/spectrum_plot.h"
 #include <Arduino.h>
 
+// Lets the radio tune channels 12 and 13, for passive listening. Call after esp_wifi_start().
+void wifiAllowChannels13();
+
 // 2.4GHz WiFi channel view, built on SpectrumPlot.
 //
 // Turns per-channel levels into overlapping spectral lobes on a real frequency
 // axis, so the 22MHz overlap between neighbours is visible and a sweep reads as
-// one continuous trace instead of eleven isolated bars.
+// one continuous trace instead of thirteen isolated bars.
 //
 // Callers own the radio and feed normalised 0-100 levels indexed by channel
 // number; everything on screen belongs to the view.
 class WifiSpectrumView {
 public:
-    static const int CHANNELS = 11;
-    static const int CH_MAX = 12; // arrays are indexed by channel number
+    static const int CHANNELS = 13;
+    static const int CH_MAX = 14; // arrays are indexed by channel number
 
     // Allocates the column buffers and paints the frame. Returns false when
     // there is not enough memory, in which case nothing was drawn.

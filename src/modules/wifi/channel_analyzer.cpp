@@ -15,7 +15,7 @@
 #include <globals.h>
 
 // 2.4GHz channels to sweep.
-static const uint8_t CA_CHANNELS[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
+static const uint8_t CA_CHANNELS[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13};
 static const int CA_NCH = sizeof(CA_CHANNELS) / sizeof(CA_CHANNELS[0]);
 
 // Counters updated from the promiscuous RX callback for the *current* channel.
@@ -47,6 +47,7 @@ static void ca_start_wifi() {
     e = esp_wifi_start();
     if (e != ESP_OK && e != ESP_ERR_WIFI_INIT_STATE)
         Serial.printf("[ChAnalyzer] wifi_start: %s\n", esp_err_to_name(e));
+    wifiAllowChannels13();
     esp_wifi_set_promiscuous(true);
     // Capture every frame type so the airtime estimate reflects real load.
     wifi_promiscuous_filter_t filt = {};
