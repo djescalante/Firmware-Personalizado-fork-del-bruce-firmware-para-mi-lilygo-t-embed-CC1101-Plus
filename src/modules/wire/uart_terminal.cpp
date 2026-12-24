@@ -103,18 +103,18 @@ static void uart_terminal_run() {
     tft.drawString(info, BORDER_PAD_X, tft.getCursorY());
 
     // Last text row inside the border is reserved for the input line
-    const int16_t inputY = tftHeight - BORDER_PAD_X - LH;
-    const int16_t areaY = tft.getCursorY() + LH + 2;
+    const int16_t inputY = tftHeight - BORDER_PAD_X - FONT_H(FP);
+    const int16_t areaY = tft.getCursorY() + FONT_H(FP) + 2;
     const int16_t areaH = inputY - 2 - areaY;
     ScrollableTextArea area(FP, BORDER_PAD_X, areaY, tftWidth - 2 * BORDER_PAD_X, areaH, false, false);
-    const int16_t inputMaxChars = (tftWidth - 2 * BORDER_PAD_X) / LW - 2;
+    const int16_t inputMaxChars = (tftWidth - 2 * BORDER_PAD_X) / FONT_W(FP) - 2;
 
     String input = "";
     String rxRun = ""; // bytes received since the last line terminator
     bool inputDirty = true;
 
     auto drawInputLine = [&]() {
-        tft.fillRect(BORDER_PAD_X, inputY, tftWidth - 2 * BORDER_PAD_X, LH, bruceConfig.bgColor);
+        tft.fillRect(BORDER_PAD_X, inputY, tftWidth - 2 * BORDER_PAD_X, FONT_H(FP), bruceConfig.bgColor);
         tft.setTextSize(FP);
         tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
         String view = input;

@@ -611,10 +611,10 @@ void responder() {
                 tft.setTextSize(FP);
                 tft.println("Waiting LLMNR Interact");
             } else if (hashCount == 1) {
-                tft.setCursor(10, tftHeight - (7 + 2 * FP * LH));
+                tft.setCursor(10, tftHeight - (7 + 2 * FONT_H(FP)));
                 tft.setTextSize(FP);
                 tft.println("Found Interaction!");
-                tft.setCursor(10, tftHeight - (6 + FP * LH));
+                tft.setCursor(10, tftHeight - (6 + FONT_H(FP)));
                 tft.println("thanks 7h30th3r0n3");
             }
             lastAnim = now;

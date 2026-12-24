@@ -12,11 +12,11 @@
 #if defined(HIDE_BORDER)
 #define BORDER_ENABLED false
 #define BORDER_OFFSET_FROM_SCREEN_EDGE 1
-#define BORDER_PAD_X (LW * FP)
+#define BORDER_PAD_X (FONT_W(FP))
 #else
 #define BORDER_ENABLED (bruceConfig.theme.border)
 #define BORDER_OFFSET_FROM_SCREEN_EDGE 2
-#define BORDER_PAD_X (LW * FP + 4)
+#define BORDER_PAD_X (FONT_W(FP) + 4)
 #endif
 // Gap between the main border and the bottom of the UI area (tftHeight). On touch screens the footer buttons
 // start right there, so the border keeps clear of them whatever the side offset is.
@@ -33,7 +33,8 @@
 // The separator line is at STATUS_BAR_HEIGHT - 5, so the bar keeps its size and follows the border's offset.
 #define STATUS_BAR_HEIGHT (LH * FM + 9 + BORDER_OFFSET_FROM_SCREEN_EDGE)
 #endif
-#define STATUS_TEXT_Y (BORDER_OFFSET_FROM_SCREEN_EDGE + 10 - 3 * FP)
+// Centred on the same line whatever the height of the small font is.
+#define STATUS_TEXT_Y (BORDER_OFFSET_FROM_SCREEN_EDGE + 10 - 3 * FP - (FONT_H(FP) - LH * FP) / 2)
 #define BORDER_PAD_Y (STATUS_BAR_HEIGHT - 2)
 #define MENU_TYPE_MAIN 0
 #define MENU_TYPE_SUBMENU 1

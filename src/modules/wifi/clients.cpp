@@ -511,7 +511,7 @@ void ensureCursorOnFreshLine() {
 }
 
 void redrawCurrentCommandLine() {
-    int lineHeight = max(1, FP * LH);
+    int lineHeight = max(1, FONT_H(FP));
     int lineY = tft.getCursorY();
     if (lineY < TERMINAL_PAD_Y) lineY = TERMINAL_PAD_Y;
 
@@ -644,14 +644,14 @@ void captureShellPromptLine(const String &line) {
 
 int getTerminalCols() {
     int usableWidth = tftWidth - (TERMINAL_PAD_X * 2);
-    int colWidth = max(1, FP * LW);
+    int colWidth = max(1, FONT_W(FP));
     return max(20, usableWidth / colWidth);
 }
 
 int getTerminalRows() {
     int usableHeight = tftHeight - (TERMINAL_PAD_Y * 2);
-    if (!getQueuedPromptContext().isEmpty()) usableHeight -= FP * LH;
-    int rowHeight = max(1, FP * LH);
+    if (!getQueuedPromptContext().isEmpty()) usableHeight -= FONT_H(FP);
+    int rowHeight = max(1, FONT_H(FP));
     return max(4, usableHeight / rowHeight);
 }
 
@@ -659,12 +659,12 @@ void renderVisibleText(const String &title, const String &text, bool appendNewli
     ensureCursorOnFreshLine();
     tft.setTextColor(TFT_WHITE, bruceConfig.bgColor);
     for (size_t i = 0; i < text.length(); ++i) {
-        if (tft.getCursorX() > tftWidth - TERMINAL_PAD_X - (FP * LW)) {
+        if (tft.getCursorX() > tftWidth - TERMINAL_PAD_X - (FONT_W(FP))) {
             tft.println();
             tft.setCursor(TERMINAL_PAD_X, tft.getCursorY());
         }
         tft.write(text[i]);
-        if (tft.getCursorY() > tftHeight - TERMINAL_PAD_Y - (FP * LH)) {
+        if (tft.getCursorY() > tftHeight - TERMINAL_PAD_Y - (FONT_H(FP))) {
             resetClientScreen(title.c_str());
             renderPrompt();
             tft.setTextColor(TFT_WHITE, bruceConfig.bgColor);
@@ -1128,9 +1128,9 @@ void runSessionUiLoop(const String &title) {
                             setTerminalLiveInput(getBufferedCommandInput());
                             queueSessionCommand(String(char(0x7f)));
                         }
-                        tft.setCursor(tft.getCursorX() - 6, tft.getCursorY());
+                        tft.setCursor(tft.getCursorX() - FONT_W(FP), tft.getCursorY());
                         tft.print(" ");
-                        tft.setCursor(tft.getCursorX() - 6, tft.getCursorY());
+                        tft.setCursor(tft.getCursorX() - FONT_W(FP), tft.getCursorY());
                     } else {
                         if (remoteLineAlreadyActive) {
                             setTerminalLiveInput("");

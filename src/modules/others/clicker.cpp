@@ -147,7 +147,7 @@ void drawMenuItem(
     }
 
     // Calculate vertical centering for text
-    int contentY = yPos + (layout.item_height - layout.text_size_large * 8) / 2;
+    int contentY = yPos + (layout.item_height - FONT_H(layout.text_size_large)) / 2;
     int rightMargin = 15;
     int unitX = tftWidth - layout.margin - rightMargin;
 
@@ -161,7 +161,7 @@ void drawMenuItem(
             // Value on right with unit
             char delayStr[16];
             snprintf(delayStr, sizeof(delayStr), "%lu", config.delay_ms);
-            int numWidth = strlen(delayStr) * 6 * layout.text_size_large;
+            int numWidth = strlen(delayStr) * FONT_W(layout.text_size_large);
 
             tft.setCursor(unitX - numWidth - 12, contentY);
             if (isEdit && isSelected) tft.setTextColor(TFT_YELLOW, bruceConfig.bgColor);
@@ -179,7 +179,7 @@ void drawMenuItem(
 
             // Button name on right
             const char *btnName = BUTTON_NAMES[config.button_type];
-            int textWidth = strlen(btnName) * 6 * layout.text_size_large;
+            int textWidth = strlen(btnName) * FONT_W(layout.text_size_large);
 
             tft.setCursor(unitX - textWidth, contentY);
             if (isEdit && isSelected) tft.setTextColor(TFT_YELLOW, bruceConfig.bgColor);
@@ -196,14 +196,14 @@ void drawMenuItem(
             if (custom_mode) {
                 // Show "Custom" when user is entering manual value
                 const char *customText = "Custom";
-                int textWidth = strlen(customText) * 6 * layout.text_size_large;
+                int textWidth = strlen(customText) * FONT_W(layout.text_size_large);
                 tft.setCursor(unitX - textWidth, contentY);
                 if (isEdit && isSelected) tft.setTextColor(TFT_YELLOW, bruceConfig.bgColor);
                 tft.print(customText);
             } else if (config.max_clicks == 0) {
                 // Show "Infinite" or "INF" for unlimited clicks
                 const char *infText = (tftWidth > 200) ? "Infinite" : "INF";
-                int textWidth = strlen(infText) * 6 * layout.text_size_large;
+                int textWidth = strlen(infText) * FONT_W(layout.text_size_large);
                 tft.setCursor(unitX - textWidth, contentY);
                 if (isEdit && isSelected) tft.setTextColor(TFT_YELLOW, bruceConfig.bgColor);
                 tft.print(infText);
@@ -211,7 +211,7 @@ void drawMenuItem(
                 // Show numeric value
                 char clicksStr[16];
                 snprintf(clicksStr, sizeof(clicksStr), "%d", config.max_clicks);
-                int numWidth = strlen(clicksStr) * 6 * layout.text_size_large;
+                int numWidth = strlen(clicksStr) * FONT_W(layout.text_size_large);
                 tft.setCursor(unitX - numWidth, contentY);
                 if (isEdit && isSelected) tft.setTextColor(TFT_YELLOW, bruceConfig.bgColor);
                 tft.print(clicksStr);
@@ -229,9 +229,9 @@ void drawMenuItem(
             // Centered text
             tft.setTextColor(TFT_WHITE, btnColor);
             const char *btnText = (tftWidth > 200) ? "START CLICK" : "START";
-            int textWidth = strlen(btnText) * 6 * layout.text_size_large;
+            int textWidth = strlen(btnText) * FONT_W(layout.text_size_large);
             tft.setCursor(
-                (tftWidth - textWidth) / 2, yPos + (layout.button_height - layout.text_size_large * 8) / 2
+                (tftWidth - textWidth) / 2, yPos + (layout.button_height - FONT_H(layout.text_size_large)) / 2
             );
             tft.print(btnText);
             break;
@@ -253,7 +253,7 @@ void drawConfigScreen(const LayoutConfig &layout) {
     tft.fillRect(0, 0, tftWidth, layout.header_height, bruceConfig.priColor);
     tft.setTextColor(bruceConfig.bgColor, bruceConfig.priColor);
     tft.setTextSize(layout.text_size_large);
-    tft.setCursor(layout.margin, (layout.header_height - (layout.text_size_large * 8)) / 2);
+    tft.setCursor(layout.margin, (layout.header_height - (FONT_H(layout.text_size_large))) / 2);
     tft.println("AUTO CLICKER v1.1");
 
     // Footer with control hints (only on larger screens)
@@ -322,14 +322,14 @@ void updateCPSDisplay(const LayoutConfig &layout, int currentCPS, unsigned long 
     const int cpsSize = (tftWidth > 200) ? 3 : 2;
 
     // Clear previous CPS area to prevent overlap
-    tft.fillRect(0, cpsY - 5, tftWidth, cpsSize * 8 + 30, bruceConfig.bgColor);
+    tft.fillRect(0, cpsY - 5, tftWidth, FONT_H(cpsSize) + 30, bruceConfig.bgColor);
 
     // Large CPS value centered
     char cpsStr[16];
     snprintf(cpsStr, sizeof(cpsStr), "%d", currentCPS);
     tft.setTextSize(cpsSize);
     tft.setTextColor(TFT_GREEN, bruceConfig.bgColor);
-    int cpsWidth = strlen(cpsStr) * 6 * cpsSize;
+    int cpsWidth = strlen(cpsStr) * FONT_W(cpsSize);
     tft.setCursor((tftWidth - cpsWidth) / 2, cpsY);
     tft.print(cpsStr);
 
@@ -337,8 +337,8 @@ void updateCPSDisplay(const LayoutConfig &layout, int currentCPS, unsigned long 
     tft.setTextSize(layout.text_size_small);
     tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
     const char *label = "Clicks/Second";
-    int labelWidth = strlen(label) * 6;
-    tft.setCursor((tftWidth - labelWidth) / 2, cpsY + cpsSize * 8 + 5);
+    int labelWidth = strlen(label) * FONT_W(FP);
+    tft.setCursor((tftWidth - labelWidth) / 2, cpsY + FONT_H(cpsSize) + 5);
     tft.print(label);
 
     // Progress indicator
@@ -346,15 +346,15 @@ void updateCPSDisplay(const LayoutConfig &layout, int currentCPS, unsigned long 
         // Show progress towards target
         char progressStr[32];
         snprintf(progressStr, sizeof(progressStr), "%lu / %d", totalClicks, config.max_clicks);
-        int progressWidth = strlen(progressStr) * 6;
-        tft.setCursor((tftWidth - progressWidth) / 2, cpsY + cpsSize * 8 + 18);
+        int progressWidth = strlen(progressStr) * FONT_W(FP);
+        tft.setCursor((tftWidth - progressWidth) / 2, cpsY + FONT_H(cpsSize) + 18);
         tft.print(progressStr);
     } else {
         // Show total count for infinite mode
         char totalStr[32];
         snprintf(totalStr, sizeof(totalStr), "Tot: %lu", totalClicks);
-        int totalWidth = strlen(totalStr) * 6;
-        tft.setCursor((tftWidth - totalWidth) / 2, cpsY + cpsSize * 8 + 18);
+        int totalWidth = strlen(totalStr) * FONT_W(FP);
+        tft.setCursor((tftWidth - totalWidth) / 2, cpsY + FONT_H(cpsSize) + 18);
         tft.print(totalStr);
     }
 }
@@ -382,7 +382,7 @@ void drawSummaryScreen(
     tft.setTextSize(layout.text_size_large);
 
     const char *statusText = completed ? "COMPLETED" : "STOPPED";
-    int statusWidth = strlen(statusText) * 6 * layout.text_size_large;
+    int statusWidth = strlen(statusText) * FONT_W(layout.text_size_large);
     tft.setCursor((tftWidth - statusWidth) / 2, (layout.header_height - 16) / 2);
     tft.print(statusText);
 
@@ -440,12 +440,12 @@ void drawUSBInitScreen(const LayoutConfig &layout) {
     int msgY = tftHeight / 2 - 20;
 
     const char *msg1 = "Initializing USB HID...";
-    int msg1Width = strlen(msg1) * 6;
+    int msg1Width = strlen(msg1) * FONT_W(FP);
     tft.setCursor((tftWidth - msg1Width) / 2, msgY);
     tft.print(msg1);
 
     const char *msg2 = "Please wait";
-    int msg2Width = strlen(msg2) * 6;
+    int msg2Width = strlen(msg2) * FONT_W(FP);
     tft.setCursor((tftWidth - msg2Width) / 2, msgY + 15);
     tft.print(msg2);
 
@@ -462,7 +462,7 @@ void drawUSBInitScreen(const LayoutConfig &layout) {
         char numStr[2];
         snprintf(numStr, sizeof(numStr), "%d", i);
         int numSize = (tftWidth > 200) ? 3 : 2;
-        int numWidth = strlen(numStr) * 6 * numSize;
+        int numWidth = strlen(numStr) * FONT_W(numSize);
         tft.setCursor((tftWidth - numWidth) / 2, numY);
         tft.print(numStr);
 

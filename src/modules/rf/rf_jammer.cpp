@@ -61,8 +61,8 @@ RFJamMode RFJammer::showModeMenu(bool defaultFull) {
             tft.drawCentreString(descs[menuIdx], tftWidth / 2, descY + 2, 1);
 
             // Footer
-            int footerY = tftHeight - BORDER_PAD_X - FP * LH - 2;
-            tft.fillRect(7, footerY, tftWidth - 14, FP * LH, bruceConfig.bgColor);
+            int footerY = tftHeight - BORDER_PAD_X - FONT_H(FP) - 2;
+            tft.fillRect(7, footerY, tftWidth - 14, FONT_H(FP), bruceConfig.bgColor);
             tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
             tft.drawCentreString("[OK]Select [ESC]Back", tftWidth / 2, footerY, 1);
 
@@ -126,7 +126,7 @@ void RFJammer::display_banner() {
 
     // Line 1: Mode badge (centered, accent rounded rect)
     const char *modeName = JAM_MODE_NAMES[jamMode];
-    int mbW = strlen(modeName) * 6 + 10;
+    int mbW = strlen(modeName) * FONT_W(FP) + 10;
     int mbX = (tftWidth - mbW) / 2;
     tft.fillRoundRect(mbX, y, mbW, lineH - 2, 3, accent);
     tft.setTextColor(bruceConfig.bgColor, accent);
@@ -139,7 +139,7 @@ void RFJammer::display_banner() {
     snprintf(buf, sizeof(buf), "%.2f MHz", bruceConfigPins.rfFreq);
     tft.drawString(buf, 12, y + 2, 1);
     const char *modStr = isCC1101 ? "CC1101" : "RAW TX";
-    int mdW = strlen(modStr) * 6 + 8;
+    int mdW = strlen(modStr) * FONT_W(FP) + 8;
     int mdX = tftWidth - 12 - mdW;
     tft.fillRoundRect(mdX, y + 1, mdW, lineH - 3, 3, bruceConfig.priColor);
     tft.setTextColor(bruceConfig.bgColor, bruceConfig.priColor);
@@ -165,7 +165,7 @@ void RFJammer::display_banner() {
     tft.drawString("JAMMING ACTIVE", tftWidth / 2 - 38, y + 2, 1);
 
     // Footer
-    int footerY = tftHeight - BORDER_PAD_X - FP * LH - 2;
+    int footerY = tftHeight - BORDER_PAD_X - FONT_H(FP) - 2;
     tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
     tft.drawCentreString("[ESC] Stop", tftWidth / 2, footerY, 1);
 }

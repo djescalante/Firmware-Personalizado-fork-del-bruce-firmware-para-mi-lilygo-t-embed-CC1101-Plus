@@ -583,7 +583,7 @@ static void _activeLoop() {
                     else trollOn++;
                 }
             }
-            const int _lh = (LH * FP + 2);
+            const int _lh = (FONT_H(FP) + 2);
             tft.fillRect(6, tftHeight - 6 * _lh, tftWidth - 12, 6 * _lh - 6, bruceConfig.bgColor);
             tft.setTextSize(FP);
 

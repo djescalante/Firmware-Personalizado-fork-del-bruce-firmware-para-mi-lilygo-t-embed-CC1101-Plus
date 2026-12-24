@@ -221,7 +221,7 @@ void renderModeSettings(JammerState &state, int &curY, int ySpacing) {
 void displayStats(JammerState &state, int x, int y) {
     // Set text properties for the stats display
     tft.setTextSize(FP);
-    tft.setCursor(tftWidth / 2, tftHeight / 2);
+    tft.setCursor(tftWidth / 2, tftHeight / 2 + 3 * (FONT_H(FP) - LH * FP));
     tft.setTextColor(TFT_GREEN, bruceConfig.bgColor);
 
     // Calculate running time in seconds
@@ -402,7 +402,7 @@ void renderJammerUI(JammerState &state) {
     // Calculate layout dimensions based on screen size
     int contentWidth = tftWidth - 20;
     int yStart = BORDER_PAD_Y;
-    int ySpacing = 10;
+    int ySpacing = FONT_H(FP) + 2;
     int rightColumnX = tftWidth / 2 + 10;
 
     // Full screen redraw only when necessary
@@ -459,7 +459,7 @@ void renderJammerUI(JammerState &state) {
     displayStats(state, rightColumnX, tftHeight / 2 - 25);
 
     // Display user instructions at the bottom of the screen
-    int instructionsY = tftHeight - 20;
+    int instructionsY = tftHeight - 2 * FONT_H(FP) - 4;
     tft.setCursor(10, instructionsY);
     tft.setTextSize(FP);
     tft.setTextColor(TFT_BLUE, bruceConfig.bgColor);
@@ -467,7 +467,7 @@ void renderJammerUI(JammerState &state) {
 
     // Display exit instruction in top-right corner
     tft.setTextColor(TFT_RED, bruceConfig.bgColor);
-    tft.setCursor(tftWidth - 70, BORDER_PAD_Y);
+    tft.setCursor(tftWidth - 10 - 10 * FONT_W(FP), BORDER_PAD_Y);
     tft.print("[ESC] Exit");
     tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
 

@@ -571,7 +571,7 @@ void mic_record_app() {
         }
 
         // 3. DRAW CONTENT
-        int contentY = yPos + (ITEM_HEIGHT - TEXT_SIZE_LARGE * 8) / 2;
+        int contentY = yPos + (ITEM_HEIGHT - FONT_H(TEXT_SIZE_LARGE)) / 2;
         int rightMargin = 15;
 
         switch (itemIndex) {
@@ -583,14 +583,14 @@ void mic_record_app() {
 
                 if (time_seconds == 0) {
                     const char *infText = (tftWidth > 200) ? "Unlim" : "INF";
-                    int textWidth = strlen(infText) * 6 * TEXT_SIZE_LARGE;
-                    tft.setCursor(unitX + 6 * TEXT_SIZE_LARGE - textWidth, contentY);
+                    int textWidth = strlen(infText) * FONT_W(TEXT_SIZE_LARGE);
+                    tft.setCursor(unitX + FONT_W(TEXT_SIZE_LARGE) - textWidth, contentY);
                     if (isEdit && isSelected) tft.setTextColor(TFT_YELLOW, bruceConfig.bgColor);
                     tft.print(infText);
                 } else {
                     char timeStr[8];
                     snprintf(timeStr, sizeof(timeStr), "%d", time_seconds);
-                    int numWidth = strlen(timeStr) * 6 * TEXT_SIZE_LARGE;
+                    int numWidth = strlen(timeStr) * FONT_W(TEXT_SIZE_LARGE);
                     tft.setCursor(unitX - numWidth, contentY);
                     tft.print(timeStr);
                     tft.print("s");
@@ -617,8 +617,10 @@ void mic_record_app() {
                 tft.fillRoundRect(MARGIN, yPos, tftWidth - 2 * MARGIN, BUTTON_HEIGHT, 8, btnColor);
                 tft.setTextColor(TFT_WHITE, btnColor);
                 const char *btnText = (tftWidth > 200) ? "START REC" : "START";
-                int textWidth = strlen(btnText) * 6 * TEXT_SIZE_LARGE;
-                tft.setCursor((tftWidth - textWidth) / 2, yPos + (BUTTON_HEIGHT - TEXT_SIZE_LARGE * 8) / 2);
+                int textWidth = strlen(btnText) * FONT_W(TEXT_SIZE_LARGE);
+                tft.setCursor(
+                    (tftWidth - textWidth) / 2, yPos + (BUTTON_HEIGHT - FONT_H(TEXT_SIZE_LARGE)) / 2
+                );
                 tft.print(btnText);
                 break;
             }
@@ -632,7 +634,7 @@ void mic_record_app() {
     tft.fillRect(0, 0, tftWidth, HEADER_HEIGHT, bruceConfig.priColor);
     tft.setTextColor(bruceConfig.bgColor, bruceConfig.priColor);
     tft.setTextSize(TEXT_SIZE_LARGE);
-    tft.setCursor(MARGIN, (HEADER_HEIGHT - (TEXT_SIZE_LARGE * 8)) / 2);
+    tft.setCursor(MARGIN, (HEADER_HEIGHT - (FONT_H(TEXT_SIZE_LARGE))) / 2);
     tft.println("MIC RECORDER");
 
     // Footer Instructions (Static)
@@ -799,8 +801,8 @@ void mic_record_app() {
             tft.setCursor(MARGIN, INFO_START_Y + 12);
             const char *displayName = filename;
             int nameLen = strlen(filename);
-            if (nameLen > (tftWidth / 6)) {
-                displayName = filename + (nameLen - (tftWidth / 6) + 3);
+            if (nameLen > (tftWidth / FONT_W(FP))) {
+                displayName = filename + (nameLen - (tftWidth / FONT_W(FP)) + 3);
                 tft.print("...");
             }
             tft.print(displayName);
@@ -855,19 +857,19 @@ void mic_record_app() {
                     if (String(timerStr) != lastTimerStr) {
                         lastTimerStr = String(timerStr);
 
-                        tft.fillRect(0, TIMER_Y - 5, tftWidth, TIMER_SIZE * 8 + 10, bruceConfig.bgColor);
+                        tft.fillRect(0, TIMER_Y - 5, tftWidth, FONT_H(TIMER_SIZE) + 10, bruceConfig.bgColor);
 
                         tft.setTextSize(TIMER_SIZE);
                         tft.setTextColor(TFT_RED, bruceConfig.bgColor);
-                        int timerWidth = strlen(timerStr) * 6 * TIMER_SIZE;
+                        int timerWidth = strlen(timerStr) * FONT_W(TIMER_SIZE);
                         tft.setCursor((tftWidth - timerWidth) / 2, TIMER_Y);
                         tft.print(timerStr);
 
                         tft.setTextSize(TEXT_SIZE_SMALL);
                         tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
                         const char *label = (time_seconds == 0) ? "Elapsed" : "Elapsed / Total";
-                        int labelWidth = strlen(label) * 6;
-                        tft.setCursor((tftWidth - labelWidth) / 2, TIMER_Y + TIMER_SIZE * 8 + 5);
+                        int labelWidth = strlen(label) * FONT_W(FP);
+                        tft.setCursor((tftWidth - labelWidth) / 2, TIMER_Y + FONT_H(TIMER_SIZE) + 5);
                         tft.print(label);
                     }
                 }
@@ -892,7 +894,7 @@ void mic_record_app() {
                 tft.setTextColor(TFT_WHITE, TFT_DARKGREEN);
                 tft.setTextSize(TEXT_SIZE_LARGE);
                 const char *successText = "SAVED";
-                int successWidth = strlen(successText) * 6 * TEXT_SIZE_LARGE;
+                int successWidth = strlen(successText) * FONT_W(TEXT_SIZE_LARGE);
                 tft.setCursor((tftWidth - successWidth) / 2, (HEADER_HEIGHT - 16) / 2);
                 tft.print(successText);
 

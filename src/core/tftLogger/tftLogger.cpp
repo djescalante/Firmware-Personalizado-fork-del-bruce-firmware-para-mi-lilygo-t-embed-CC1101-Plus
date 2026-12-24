@@ -448,8 +448,8 @@ void tft_logger::drawFastHLine(int32_t x, int32_t y, int32_t w, int32_t fg) {
 void tft_logger::log_drawString(String s, tftFuncs fn, int32_t x, int32_t y) {
     if (!logging) return;
     if (!log) return;
-    int rw = s.length() * LW * currentTextSize();
-    int rh = LH * currentTextSize();
+    int rw = s.length() * FONT_W(currentTextSize());
+    int rh = FONT_H(currentTextSize());
     if (fn == DRAWSTRING) {
         uint8_t datum = getTextDatum();
         if (datum == TC_DATUM || datum == MC_DATUM || datum == BC_DATUM) fn = DRAWCENTRESTRING;
@@ -521,8 +521,8 @@ void tft_logger::log_print(String s) {
     removeLogEntriesInsideRect(
         getCursorX() - 1,
         getCursorY() - 1,
-        s.length() * LW * currentTextSize() + 2,
-        LH * currentTextSize() + 2
+        s.length() * FONT_W(currentTextSize()) + 2,
+        FONT_H(currentTextSize()) + 2
     );
 
     uint8_t buffer[MAX_LOG_SIZE];

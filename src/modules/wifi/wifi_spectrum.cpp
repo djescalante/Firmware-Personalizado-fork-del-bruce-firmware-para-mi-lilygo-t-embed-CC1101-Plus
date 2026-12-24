@@ -118,7 +118,7 @@ void WifiSpectrumView::commit(const uint8_t *level, uint8_t curCh) {
     String labels[CHANNELS];
     int n = 0, highlight = -1;
     // drop even channels when the ruler would collide, but never the current one
-    bool sparse = (plotW * WS_FSTEP) / WS_FSPAN < (2 * FP * LW + 4);
+    bool sparse = (plotW * WS_FSTEP) / WS_FSPAN < (2 * FONT_W(FP) + 4);
     for (int ch = 1; ch <= CHANNELS; ch++) {
         if (sparse && !(ch & 1) && ch != curCh) continue;
         if (ch == curCh) highlight = n;

@@ -153,7 +153,7 @@ static void spi_console() {
         BORDER_PAD_X, tft.getCursorY()
     );
 
-    const int16_t areaY = tft.getCursorY() + LH + 2;
+    const int16_t areaY = tft.getCursorY() + FONT_H(FP) + 2;
     ScrollableTextArea area(FP, BORDER_PAD_X, areaY, tftWidth - 2 * BORDER_PAD_X,
                             tftHeight - BORDER_PAD_X - areaY, false, false);
     area.addLine("OK = send HEX bytes");

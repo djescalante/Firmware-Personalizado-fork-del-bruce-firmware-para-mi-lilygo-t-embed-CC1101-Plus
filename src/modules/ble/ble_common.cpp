@@ -66,14 +66,14 @@ char strAddl[200];
 void ble_info(const String &name, const String &address, const String &signal) {
     drawMainBorder();
     tft.setTextColor(bruceConfig.priColor);
-    int rowStep = LH * FP + 10;
+    int rowStep = FONT_H(FP) + 10;
     int row1Y = BORDER_PAD_Y + FM * LH + 4;
     tft.drawCentreString("-=Information=-", tftWidth / 2, BORDER_PAD_Y, SMOOTH_FONT);
     tft.drawString("Name: " + name, BORDER_PAD_X, row1Y);
     tft.drawString("Adresse: " + address, BORDER_PAD_X, row1Y + rowStep);
     tft.drawString("Signal: " + String(signal) + " dBm", BORDER_PAD_X, row1Y + 2 * rowStep);
     tft.drawCentreString(
-        "   Press " + String(BTN_ALIAS) + " to act", tftWidth / 2, tftHeight - BORDER_PAD_X - LH * FP, 1
+        "   Press " + String(BTN_ALIAS) + " to act", tftWidth / 2, tftHeight - BORDER_PAD_X - FONT_H(FP), 1
     );
 
     delay(300);

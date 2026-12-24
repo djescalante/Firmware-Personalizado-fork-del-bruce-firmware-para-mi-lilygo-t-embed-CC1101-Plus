@@ -308,8 +308,8 @@ void musicPlayerUI(FS *fs, const String &filepath) {
 
         // Center title
         String title = "AUDIO PLAYER (BETA)";
-        int w = title.length() * 6 * ui.TEXT_SIZE_LARGE;
-        tft.setCursor((tftWidth - w) / 2, (ui.HEADER_HEIGHT - (8 * ui.TEXT_SIZE_LARGE)) / 2);
+        int w = title.length() * FONT_W(ui.TEXT_SIZE_LARGE);
+        tft.setCursor((tftWidth - w) / 2, (ui.HEADER_HEIGHT - (FONT_H(ui.TEXT_SIZE_LARGE))) / 2);
         tft.print(title);
     };
     auto drawTrackInfo = [&]() {
@@ -337,7 +337,7 @@ void musicPlayerUI(FS *fs, const String &filepath) {
         // Scrolling Title
         int gap = 20; // Fixed gap from MP3 box
         int textX = ui.MARGIN_X + boxSize + gap;
-        int maxChars = (tftWidth - textX - 5) / (6 * ui.TEXT_SIZE_LARGE);
+        int maxChars = (tftWidth - textX - 5) / (FONT_W(ui.TEXT_SIZE_LARGE));
 
         tft.setTextColor(TFT_WHITE, bruceConfig.bgColor);
         tft.setTextSize(ui.TEXT_SIZE_LARGE);
@@ -371,7 +371,7 @@ void musicPlayerUI(FS *fs, const String &filepath) {
         tft.print(curr);
 
         String totalStr = tot;
-        int w = totalStr.length() * 6;
+        int w = totalStr.length() * FONT_W(FP);
         tft.setCursor(tftWidth - ui.MARGIN_X - w, y);
         tft.print(totalStr);
     };

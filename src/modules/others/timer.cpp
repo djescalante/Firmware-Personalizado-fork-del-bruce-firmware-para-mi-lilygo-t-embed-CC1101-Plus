@@ -242,9 +242,9 @@ void Timer::clearUnderline() {
 
 void Timer::underlineHours() {
     tft.drawLine(
-        timerX - (4 * LW * fontSize),
+        timerX - (4 * FONT_W(fontSize)),
         underlineY,
-        timerX - (2 * LW * fontSize),
+        timerX - (2 * FONT_W(fontSize)),
         underlineY,
         bruceConfig.priColor
     );
@@ -252,15 +252,15 @@ void Timer::underlineHours() {
 
 void Timer::underlineMinutes() {
     tft.drawLine(
-        timerX - (LW * fontSize), underlineY, timerX + (LW * fontSize), underlineY, bruceConfig.priColor
+        timerX - (FONT_W(fontSize)), underlineY, timerX + (FONT_W(fontSize)), underlineY, bruceConfig.priColor
     );
 }
 
 void Timer::underlineSeconds() {
     tft.drawLine(
-        timerX + (2 * LW * fontSize),
+        timerX + (2 * FONT_W(fontSize)),
         underlineY,
-        timerX + (4 * LW * fontSize),
+        timerX + (4 * FONT_W(fontSize)),
         underlineY,
         bruceConfig.priColor
     );
@@ -276,7 +276,7 @@ void Timer::drawSoundOption(bool highlight) {
     uint16_t statusColor = playSoundOnFinish ? TFT_GREEN : TFT_RED;
 
     // Clear the line first
-    tft.fillRect(BORDER_PAD_X, optionY, tftWidth - BORDER_PAD_X * 2, LH + 2, bruceConfig.bgColor);
+    tft.fillRect(BORDER_PAD_X, optionY, tftWidth - BORDER_PAD_X * 2, FONT_H(FP) + 2, bruceConfig.bgColor);
 
     // Build the option text
     char optionText[32];
@@ -287,8 +287,8 @@ void Timer::drawSoundOption(bool highlight) {
 
     // Optional: Draw a small indicator if highlighted
     if (highlight) {
-        int indicatorY = optionY + LH + 2;
-        int textWidth = strlen(optionText) * LW;
+        int indicatorY = optionY + FONT_H(FP) + 2;
+        int textWidth = strlen(optionText) * FONT_W(FP);
         int startX = timerX - (textWidth / 2);
         int endX = timerX + (textWidth / 2);
 

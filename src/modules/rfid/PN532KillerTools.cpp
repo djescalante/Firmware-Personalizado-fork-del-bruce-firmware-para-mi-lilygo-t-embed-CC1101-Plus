@@ -88,7 +88,7 @@ void PN532KillerTools::displayInitialScreen() {
     String line2 = "via UART port.";
     String line3 = "Press OK to check device type.";
 
-    int leftX = (tftWidth - line1.length() * 6 * FP) / 2;
+    int leftX = (tftWidth - line1.length() * FONT_W(FP)) / 2;
     tft.setCursor(leftX, baseY);
     tft.println(line1);
     tft.setCursor(leftX, baseY + FP * 12);
@@ -632,9 +632,9 @@ void PN532KillerTools::readTagUid() {
 
 void PN532KillerTools::printUid(const char *protocol, const char *uid) {
     tft.setTextSize(FM);
-    tft.setCursor((tftWidth - strlen(protocol) * 6 * FM) / 2, tftHeight / 2);
+    tft.setCursor((tftWidth - strlen(protocol) * FONT_W(FM)) / 2, tftHeight / 2);
     tft.println(protocol);
-    tft.setCursor((tftWidth - strlen(uid) * 6 * FM) / 2, tft.getCursorY() + 2);
+    tft.setCursor((tftWidth - strlen(uid) * FONT_W(FM)) / 2, tft.getCursorY() + 2);
     tft.println(uid);
     tft.setTextSize(FP);
 }

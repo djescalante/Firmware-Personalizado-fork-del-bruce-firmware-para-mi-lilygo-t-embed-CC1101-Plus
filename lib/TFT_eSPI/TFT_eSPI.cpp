@@ -15,6 +15,28 @@
 
 #include "TFT_eSPI.h"
 
+#ifdef SMALL_FONT_8X12
+#include "Fonts/fixed8x12.h"
+
+// Runtime switch: draw text size 1 of the GLCD font with the 8x12 font instead of the 6x8 one
+unsigned char tftFont1Large = 0;
+
+// One row of an 8x12 cell, bit 7 on the left. Codes missing in the 8x12 font (control and
+// box-drawing characters) use the 6x8 glyph, centred in the cell.
+static uint8_t font1LargeRow(uint16_t c, uint8_t row)
+{
+  if (c >= 0x20 && c <= 0x7E) return font8x12[(c - 0x20) * 12 + row];
+  if (c >= 0xA0 && c <= 0xFF) return font8x12[(c - 0xA0 + 95) * 12 + row];
+  uint8_t line = 0;
+  if (row >= 2 && row < 10) {
+    for (uint8_t i = 0; i < 5; i++) {
+      if (pgm_read_byte(font + (c * 5) + i) & (1 << (row - 2))) line |= 0x40 >> i;
+    }
+  }
+  return line;
+}
+#endif
+
 #if defined (ESP32)
   #if defined(CONFIG_IDF_TARGET_ESP32S3)
     #include "Processors/TFT_eSPI_ESP32_S3.c" // Tested with SPI and 8-bit parallel
@@ -3158,6 +3180,10 @@ int16_t TFT_eSPI::textWidth(const char *string, uint8_t font)
     }
   }
   isDigits = false;
+#ifdef SMALL_FONT_8X12
+  // Only the GLCD font reaches here with 6 pixels per character
+  if (font == 1 && !gfxFont && textsize == 1 && tftFont1Large) return str_width / 6 * 8;
+#endif
   return str_width * textsize;
 }
 
@@ -3190,6 +3216,9 @@ int16_t TFT_eSPI::fontHeight(int16_t font)
     }
   }
 #endif
+#ifdef SMALL_FONT_8X12
+  if (font == 1 && textsize == 1 && tftFont1Large) return 12;
+#endif
   return pgm_read_byte( &fontdata[font].height ) * textsize;
 }
 
@@ -3215,6 +3244,37 @@ void TFT_eSPI::drawChar(int32_t x, int32_t y, uint16_t c, uint32_t color, uint32
 
   int32_t xd = x + _xDatum;
   int32_t yd = y + _yDatum;
+
+#ifdef SMALL_FONT_8X12
+  if (size == 1 && tftFont1Large) {
+    if (xd >= _vpW || yd >= _vpH || xd + 7 < _vpX || yd + 11 < _vpY || c > 255) return;
+    if (bg != color && xd >= _vpX && xd + 8 <= _vpW && yd >= _vpY && yd + 12 <= _vpH) {
+      begin_tft_write();
+      setWindow(xd, yd, xd + 7, yd + 11);
+      for (uint8_t j = 0; j < 12; j++) {
+        uint8_t line = font1LargeRow(c, j);
+        for (uint8_t mask = 0x80; mask; mask >>= 1) {
+          if (line & mask) {tft_Write_16(color);}
+          else {tft_Write_16(bg);}
+        }
+      }
+      end_tft_write();
+    }
+    else {
+      inTransaction = true;
+      for (uint8_t j = 0; j < 12; j++) {
+        uint8_t line = font1LargeRow(c, j);
+        for (uint8_t i = 0; i < 8; i++) {
+          if (line & (0x80 >> i)) drawPixel(x + i, y + j, color);
+          else if (bg != color) drawPixel(x + i, y + j, bg);
+        }
+      }
+      inTransaction = lockTransaction;
+      end_tft_write();
+    }
+    return;
+  }
+#endif
 
   if ((xd >= _vpW)                 || // Clip right
      ( yd >= _vpH)                 || // Clip bottom
@@ -5175,6 +5235,9 @@ size_t TFT_eSPI::write(uint8_t utf8)
   if (textfont==1) {
       cwidth =  6;
       cheight = 8;
+#ifdef SMALL_FONT_8X12
+      if (textsize == 1 && tftFont1Large) { cwidth = 8; cheight = 12; }
+#endif
   }
 #else
   if (textfont==1) return 1;
@@ -5250,6 +5313,9 @@ int16_t TFT_eSPI::drawChar(uint16_t uniCode, int32_t x, int32_t y, uint8_t font)
 #ifdef LOAD_GLCD
   #ifndef LOAD_GFXFF
     drawChar(x, y, uniCode, textcolor, textbgcolor, textsize);
+    #ifdef SMALL_FONT_8X12
+    if (textsize == 1 && tftFont1Large) return 8;
+    #endif
     return 6 * textsize;
   #endif
 #else
@@ -5262,6 +5328,9 @@ int16_t TFT_eSPI::drawChar(uint16_t uniCode, int32_t x, int32_t y, uint8_t font)
     drawChar(x, y, uniCode, textcolor, textbgcolor, textsize);
     if(!gfxFont) { // 'Classic' built-in font
     #ifdef LOAD_GLCD
+      #ifdef SMALL_FONT_8X12
+      if (textsize == 1 && tftFont1Large) return 8;
+      #endif
       return 6 * textsize;
     #else
       return 0;
@@ -5560,6 +5629,9 @@ int16_t TFT_eSPI::drawString(const char *string, int32_t poX, int32_t poY, uint8
   uint8_t padding = 1, baseline = 0;
   uint16_t cwidth = textWidth(string, font); // Find the pixel width of the string in the font
   uint16_t cheight = 8 * textsize;
+#ifdef SMALL_FONT_8X12
+  if (textsize == 1 && tftFont1Large) cheight = 12; // overridden below for the other fonts
+#endif
 
 #ifdef LOAD_GFXFF
   #ifdef SMOOTH_FONT

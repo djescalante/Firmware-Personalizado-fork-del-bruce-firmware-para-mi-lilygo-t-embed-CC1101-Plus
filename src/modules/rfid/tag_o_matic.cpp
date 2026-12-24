@@ -24,9 +24,9 @@
 namespace {
 void displaySmallErrorToast(const String &txt) {
     constexpr int textSize = FP;
-    int boxWidth = txt.length() * LW * textSize + 18;
+    int boxWidth = txt.length() * FONT_W(textSize) + 18;
     if (boxWidth > tftWidth - 20) boxWidth = tftWidth - 20;
-    int boxHeight = LH * textSize + 10;
+    int boxHeight = FONT_H(textSize) + 10;
     int boxX = (tftWidth - boxWidth) / 2;
     int boxY = tftHeight / 2 - boxHeight / 2;
 

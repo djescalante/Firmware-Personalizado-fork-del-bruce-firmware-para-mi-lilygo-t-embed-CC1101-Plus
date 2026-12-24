@@ -222,7 +222,7 @@ void BLE_Sniffer() {
 
                 tft.setTextColor(TFT_DARKGREY, bruceConfig.bgColor);
                 tft.setCursor(10, tftHeight - 20);
-                tft.drawString("PREV/NEXT: Navigate  SEL: View Details  ESC: Back", 10, tftHeight - 20, 1);
+                tft.drawString("PREV/NEXT: Move  SEL: View  ESC: Back", 10, tftHeight - 20, 1);
 
                 if (check(NextPress)) {
                     if (selected < snifferPacketCount - 1) {

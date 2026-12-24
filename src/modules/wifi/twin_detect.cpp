@@ -236,8 +236,8 @@ struct TwinAlert {
 static void td_draw(const std::vector<TwinAlert> &alerts, size_t top, size_t trustedCount, uint32_t scans) {
     drawMainBorderWithTitle("Twin Detect");
     int y = BORDER_PAD_Y + FM * LH + 4;
-    const int step = FP * LH + 3;
-    const int maxChars = (tftWidth - 2 * BORDER_PAD_X) / (FP * LW);
+    const int step = FONT_H(FP) + 3;
+    const int maxChars = (tftWidth - 2 * BORDER_PAD_X) / (FONT_W(FP));
     auto line = [&](String s, uint16_t color) {
         if ((int)s.length() > maxChars) s = s.substring(0, maxChars);
         tft.setTextColor(color, bruceConfig.bgColor);

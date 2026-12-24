@@ -1997,6 +1997,20 @@ void TFT_eSprite::drawChar(int32_t x, int32_t y, uint16_t c, uint32_t color, uin
       (y >= _vpH - _yDatum))   // Clip bottom
     return;
 
+#ifdef SMALL_FONT_8X12
+  if (size == 1 && tftFont1Large) {
+    if (c > 255) return;
+    for (uint8_t j = 0; j < 12; j++) {
+      uint8_t line = font1LargeRow(c, j);
+      for (uint8_t i = 0; i < 8; i++) {
+        if (line & (0x80 >> i)) drawPixel(x + i, y + j, color);
+        else if (bg != color) drawPixel(x + i, y + j, bg);
+      }
+    }
+    return;
+  }
+#endif
+
   if (((x + 6 * size - 1) < (_vpX - _xDatum)) || // Clip left
       ((y + 8 * size - 1) < (_vpY - _yDatum)))   // Clip top
     return;
@@ -2168,6 +2182,9 @@ int16_t TFT_eSprite::drawChar(uint16_t uniCode, int32_t x, int32_t y, uint8_t fo
     drawChar(x, y, uniCode, textcolor, textbgcolor, textsize);
     if(!gfxFont) { // 'Classic' built-in font
     #ifdef LOAD_GLCD
+      #ifdef SMALL_FONT_8X12
+      if (textsize == 1 && tftFont1Large) return 8;
+      #endif
       return 6 * textsize;
     #else
       return 0;

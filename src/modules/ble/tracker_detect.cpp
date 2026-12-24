@@ -161,10 +161,10 @@ void tracker_detect() {
     pBLEScan->setMaxResults(0); // results go through the callback, none are stored
 
     drawMainBorderWithTitle("Tracker Detect");
-    const int step = FP * LH + 4;
+    const int step = FONT_H(FP) + 4;
     const int topY = BORDER_PAD_Y + FM * LH + 4;
     const int rows = max(1, (tftHeight - topY - BORDER_PAD_X) / step - 2);
-    const int maxChars = (tftWidth - 2 * BORDER_PAD_X) / (FP * LW);
+    const int maxChars = (tftWidth - 2 * BORDER_PAD_X) / (FONT_W(FP));
     auto line = [&](int row, String s, uint16_t color) {
         if ((int)s.length() > maxChars) s = s.substring(0, maxChars);
         while ((int)s.length() < maxChars) s += ' '; // overwrite the previous text without flicker

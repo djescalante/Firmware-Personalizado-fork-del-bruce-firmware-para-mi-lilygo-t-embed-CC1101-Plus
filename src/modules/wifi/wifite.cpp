@@ -154,10 +154,10 @@ class App {
                 }
                 tft.setTextFont(1);tft.setTextSize(1);tft.setTextDatum(TL_DATUM);
                 tft.setTextWrap(false);
-                const int left=6,width=tftWidth-12,rowHeight=14;
-                const int columns=width/6,ssidColumns=std::max(4,columns-23);
-                const int footer=tftHeight-36;
-                const int visible=std::max(1,(footer-top-14)/rowHeight);
+                const int left=6,width=tftWidth-12,rowHeight=FONT_H(1)+6;
+                const int columns=width/FONT_W(1),ssidColumns=std::max(4,columns-23);
+                const int footer=tftHeight-(3*FONT_H(1)+12);
+                const int visible=std::max(1,(footer-top-rowHeight)/rowHeight);
                 if(selected<scroll) scroll=selected;
                 if(selected>=scroll+visible) scroll=selected-visible+1;
                 auto fit=[](String text,int chars) {
@@ -183,7 +183,7 @@ class App {
                 };
                 if(force) {
                     paint(fit("SSID",ssidColumns)+" WPS LOCK CLI CH  dBm",top,false);
-                    tft.drawFastHLine(left,top+12,width,bruceConfig.priColor);
+                    tft.drawFastHLine(left,top+rowHeight-2,width,bruceConfig.priColor);
                 }
                 paintedRows.resize(visible);
                 for(int row=0;row<visible;++row) {
@@ -193,7 +193,7 @@ class App {
                     bool highlighted=!targets.empty() && index==selected;
                     if(force || text!=paintedRows[row] ||
                        highlighted!=(row==paintedSelected)) {
-                        paint(text,top+14+row*rowHeight,highlighted);paintedRows[row]=text;
+                        paint(text,top+rowHeight+row*rowHeight,highlighted);paintedRows[row]=text;
                     }
                 }
                 paintedSelected=targets.empty()?-1:selected-scroll;
@@ -205,13 +205,13 @@ class App {
                 String status=String(targets.empty()?0:selected+1)+"/"+String(targets.size())+" "+
                     (stopping?"Stopping...":scanning?"Scan SEL:select BACK:stop":"SEL:actions BACK:menu");
                 if(force || info!=paintedInfo || status!=paintedStatus) {
-                    tft.fillRect(left,footer,width,34,bruceConfig.bgColor);
+                    tft.fillRect(left,footer,width,3*FONT_H(1)+10,bruceConfig.bgColor);
                     tft.setTextColor(bruceConfig.priColor,bruceConfig.bgColor);
                     if(!targets.empty()) {
                         tft.drawString(info.substring(0,info.indexOf('\n')),left,footer,1);
-                        tft.drawString(mac(targets[selected].bssid),left,footer+10,1);
+                        tft.drawString(mac(targets[selected].bssid),left,footer+FONT_H(1)+2,1);
                     }
-                    tft.drawString(status,left,footer+23,1);
+                    tft.drawString(status,left,footer+2*FONT_H(1)+7,1);
                     paintedInfo=info;paintedStatus=status;
                 }
                 tft.setTextWrap(true);force=false;

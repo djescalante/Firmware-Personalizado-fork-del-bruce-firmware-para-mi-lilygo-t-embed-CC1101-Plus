@@ -23,6 +23,9 @@ JsonDocument BruceConfig::toJson() const {
     setting["soundVolume"] = soundVolume;
     setting["wifiAtStartup"] = wifiAtStartup;
     setting["instantBoot"] = instantBoot;
+#ifdef SMALL_FONT_8X12
+    setting["bigText"] = bigText;
+#endif
     setting["keyboardLang"] = keyboardLang;
 
 #ifdef HAS_RGB_LED
@@ -216,6 +219,14 @@ void BruceConfig::fromFile(bool checkFS) {
         count++;
         log_e("Fail");
     }
+#ifdef SMALL_FONT_8X12
+    if (!setting["bigText"].isNull()) {
+        bigText = setting["bigText"].as<int>();
+    } else {
+        count++;
+        log_e("Fail");
+    }
+#endif
     if (!setting["keyboardLang"].isNull()) {
         keyboardLang = setting["keyboardLang"].as<String>();
     } else {

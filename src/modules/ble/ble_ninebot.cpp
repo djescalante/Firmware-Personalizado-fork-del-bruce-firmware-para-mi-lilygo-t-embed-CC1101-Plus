@@ -115,7 +115,7 @@ void BLENinebot::setup() {
 
 void BLENinebot::redrawMainBorder() {
     drawMainBorder();
-    tft.drawString("-=Ninebot Tuning=-", (tftWidth / 2) - ((18 * 6) / 2), 12);
+    tft.drawString("-=Ninebot Tuning=-", (tftWidth / 2) - ((18 * FONT_W(FP)) / 2), 12);
 }
 
 void BLENinebot::loop() {

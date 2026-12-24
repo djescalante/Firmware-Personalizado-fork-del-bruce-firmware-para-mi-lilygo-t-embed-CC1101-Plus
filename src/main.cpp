@@ -189,6 +189,9 @@ void begin_storage() {
     bool checkFS = setupSdCard();
     bruceConfig.fromFile(checkFS);
     bruceConfigPins.fromFile(checkFS);
+#ifdef SMALL_FONT_8X12
+    tftFont1Large = bruceConfig.bigText ? 1 : 0;
+#endif
 }
 
 /*********************************************************************
@@ -590,6 +593,9 @@ void loop() {
 #if !defined(LITE_VERSION) && !defined(DISABLE_INTERPRETER)
     if (interpreter_state > 0) {
         vTaskDelay(pdMS_TO_TICKS(10));
+#ifdef SMALL_FONT_8X12
+        tftFont1Large = 0; // scripts lay out their screens for the 6x8 font
+#endif
         interpreter_state = 2;
         Serial.println("Entering interpreter...");
         while (interpreter_state > 0) { vTaskDelay(pdMS_TO_TICKS(500)); }
@@ -599,6 +605,9 @@ void loop() {
             Serial.println("Exiting interpreter...");
         }
         if (interpreter_state == -1) { interpreterTaskHandler = NULL; }
+#ifdef SMALL_FONT_8X12
+        tftFont1Large = bruceConfig.bigText ? 1 : 0;
+#endif
         previousMillis = millis(); // ensure that will not dim screen when get back to menu
     }
 #endif

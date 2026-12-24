@@ -33,8 +33,8 @@ void SpectrumPlot::buildGeometry() {
     }
 
     int top = BORDER_PAD_Y + 8 * FM + 2; // just below the title
-    _footY = tftHeight - 8 * FP - 8;
-    _lblY = _footY - 8 * FP - 2;
+    _footY = tftHeight - FONT_H(FP) - 8;
+    _lblY = _footY - FONT_H(FP) - 2;
 
     int avail = _lblY - top - 2;
     if (avail < 20) { // no room for the ruler
@@ -198,12 +198,12 @@ void SpectrumPlot::pushRow(const uint8_t *env) {
 void SpectrumPlot::ruler(const int *cols, const String *labels, int count, int highlight) {
     if (!_ok || _lblY < 0 || !cols || !labels) return;
 
-    int h = 8 * FP;
+    int h = FONT_H(FP);
     tft.fillRect(_plotL, _lblY - 1, _plotW, h + 2, _bg);
     tft.setTextSize(FP);
 
     for (int i = 0; i < count; i++) {
-        int w = labels[i].length() * FP * LW;
+        int w = labels[i].length() * FONT_W(FP);
         int tx = _plotL + cols[i] - w / 2;
         // keep edge labels inside the plot
         if (tx < _plotL) tx = _plotL;
@@ -222,12 +222,12 @@ void SpectrumPlot::ruler(const int *cols, const String *labels, int count, int h
 void SpectrumPlot::status(const String &text, bool alert) {
     if (!_ok || _footY < 0) return;
 
-    tft.fillRect(_plotL, _footY, _plotW, 8 * FP, _bg);
+    tft.fillRect(_plotL, _footY, _plotW, FONT_H(FP), _bg);
     tft.setTextSize(FP);
     tft.setTextColor(alert ? alertColor() : _label, _bg);
 
     String s = text;
-    int maxChars = _plotW / (FP * LW);
+    int maxChars = _plotW / (FONT_W(FP));
     if ((int)s.length() > maxChars) s = s.substring(0, maxChars);
     tft.drawString(s, _plotL, _footY, 1);
 }

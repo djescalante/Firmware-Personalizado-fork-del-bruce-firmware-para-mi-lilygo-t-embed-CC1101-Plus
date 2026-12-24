@@ -2442,7 +2442,7 @@ void updateKarmaDisplay() {
             tft.setCursor(BORDER_PAD_X, y);
             tft.print("KARMA PAUSED");
             tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
-            y += LH + 2;
+            y += FONT_H(FP) + 2;
         }
 
         padprint("Total:" + String(totalProbes));
@@ -2986,11 +2986,14 @@ void karma_setup() {
                          {"Database Info",
                  [&]() {
                               drawMainBorderWithTitle("SSID DATABASE");
-                              int rowStep = LH * FP + 7;
+                              int rowStep = FONT_H(FP) + 7;
                               int y = BORDER_PAD_Y + FM * LH;
                               tft.setTextSize(FP);
                               tft.fillRect(
-                                  BORDER_PAD_X, y - LH * FP, tftWidth - 2 * BORDER_PAD_X, 3 * rowStep + LH * FP,
+                                  BORDER_PAD_X,
+                                  y - FONT_H(FP),
+                                  tftWidth - 2 * BORDER_PAD_X,
+                                  3 * rowStep + FONT_H(FP),
                                   bruceConfig.bgColor
                               );
                               size_t total = SSIDDatabase::getCount();
@@ -3003,7 +3006,7 @@ void karma_setup() {
                               tft.setCursor(BORDER_PAD_X, y);
                               y += rowStep;
                               tft.print("Progress: " + broadcastAttack.getProgressString());
-                              tft.setCursor(BORDER_PAD_X, tftHeight - BORDER_PAD_X - LH * FP);
+                              tft.setCursor(BORDER_PAD_X, tftHeight - BORDER_PAD_X - FONT_H(FP));
                               tft.print("Sel: Back");
                               while (!check(SelPress) && !check(EscPress)) delay(50);
                           }},
@@ -3179,7 +3182,7 @@ void karma_setup() {
                      broadcastOptions.push_back(
                          {"Show Stats", [&]() {
                               drawMainBorderWithTitle("BROADCAST STATS");
-                              int rowStep = LH * FP + 7;
+                              int rowStep = FONT_H(FP) + 7;
                               int y = BORDER_PAD_Y;
                               tft.setTextSize(FP);
                               size_t totalSSIDs = SSIDDatabase::getCount();
@@ -3204,7 +3207,7 @@ void karma_setup() {
                               tft.print(
                                   "Status: " + String(broadcastAttack.isActive() ? "ACTIVE" : "INACTIVE")
                               );
-                              tft.setCursor(BORDER_PAD_X, tftHeight - BORDER_PAD_X - LH * FP);
+                              tft.setCursor(BORDER_PAD_X, tftHeight - BORDER_PAD_X - FONT_H(FP));
                               tft.print("Sel: Back");
                               while (!check(SelPress) && !check(EscPress)) {
                                   if (check(PrevPress)) break;

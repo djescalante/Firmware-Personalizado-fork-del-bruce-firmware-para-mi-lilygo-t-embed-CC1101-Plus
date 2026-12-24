@@ -70,6 +70,14 @@ void ConfigMenu::displayUIMenu() {
             {"Menu Layout", [this]() { setMainMenuStyleMenu(); }            },
             {"UI Color",    [this]() { setUIColor(); }                      },
             {"UI Theme",    [this]() { setTheme(); }                        },
+#ifdef SMALL_FONT_8X12
+            {String("Big Text: ") + (bruceConfig.bigText ? "ON" : "OFF"),
+             []() {
+                 bruceConfig.bigText = !bruceConfig.bigText;
+                 tftFont1Large = bruceConfig.bigText ? 1 : 0;
+                 bruceConfig.saveFile();
+             }                                                              },
+#endif
 #if defined(HAS_RESISTIVE_TOUCH)
             {"Calibrate Touch", []() { calibrateTouch(); }                  },
 #endif

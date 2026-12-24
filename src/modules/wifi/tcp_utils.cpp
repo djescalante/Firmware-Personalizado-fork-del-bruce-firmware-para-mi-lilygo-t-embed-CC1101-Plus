@@ -57,7 +57,7 @@ void listenTcpPort() {
                     tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
                     tft.setCursor(10, BORDER_PAD_Y + FM * LH);
                     if (keyString.length() > 0 && keyString != "\x1B") {
-                        if (tft.getCursorY() > tftHeight - 3 * LH * FP) {
+                        if (tft.getCursorY() > tftHeight - 3 * FONT_H(FP)) {
                             drawMainBorderWithTitle("LISTEN TCP");
                             padprint(keyString);
                         }
@@ -67,7 +67,8 @@ void listenTcpPort() {
                 } else {
                     if (client.available()) {
                         String incomingData = client.readString();
-                        if (tft.getCursorY() > tftHeight - 3 * LH * FP) drawMainBorderWithTitle("LISTEN TCP");
+                        if (tft.getCursorY() > tftHeight - 3 * FONT_H(FP))
+                            drawMainBorderWithTitle("LISTEN TCP");
                         padprint(incomingData);
                         Serial.print(incomingData);
                     }
@@ -130,7 +131,7 @@ void clientTCP() {
             tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
             tft.setCursor(10, BORDER_PAD_Y + FM * LH);
             if (keyString.length() > 0 && keyString != "\x1B") {
-                if (tft.getCursorY() > tftHeight - 3 * LH * FP) drawMainBorderWithTitle("LISTEN TCP");
+                if (tft.getCursorY() > tftHeight - 3 * FONT_H(FP)) drawMainBorderWithTitle("LISTEN TCP");
                 padprint(keyString);
                 client.print(keyString);
                 Serial.print(keyString);
@@ -138,7 +139,7 @@ void clientTCP() {
         } else {
             if (client.available()) {
                 String incomingData = client.readString();
-                if (tft.getCursorY() > tftHeight - 3 * LH * FP) drawMainBorderWithTitle("LISTEN TCP");
+                if (tft.getCursorY() > tftHeight - 3 * FONT_H(FP)) drawMainBorderWithTitle("LISTEN TCP");
                 padprint(incomingData);
                 Serial.print(incomingData);
             }

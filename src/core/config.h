@@ -62,6 +62,7 @@ public:
     int soundVolume = 100;
     int wifiAtStartup = 0;
     int instantBoot = 0;
+    int bigText = 1;                // 8x12 small font, only on boards with SMALL_FONT_8X12
     String keyboardLang = "QWERTY"; // "QWERTY" | "AZERTY" | "QWERTZ"
 
 #ifdef HAS_RGB_LED

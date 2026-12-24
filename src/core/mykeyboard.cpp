@@ -17,7 +17,7 @@
 #endif
 
 int max_FM_size = tftWidth / (LW * FM) - 1;
-int max_FP_size = tftWidth / (LW)-2;
+int max_FP_size = tftWidth / FONT_W(FP) - 2;
 
 // QWERTY KEYSET
 const int qwerty_keyboard_width = 12;
@@ -371,11 +371,11 @@ bool handleDelete(String &current_text, int &cursor_x, int &cursor_y) {
         tft.setTextSize(FP);
         fontSize = FP;
     } else tft.setTextSize(FM);
-    tft.setCursor((cursor_x - fontSize * LW), cursor_y);
+    tft.setCursor((cursor_x - FONT_W(fontSize)), cursor_y);
     tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
     tft.print(" ");
     tft.setTextColor(getComplementaryColor2(bruceConfig.bgColor), 0x5AAB);
-    tft.setCursor(cursor_x - fontSize * LW, cursor_y);
+    tft.setCursor(cursor_x - FONT_W(fontSize), cursor_y);
     cursor_x = tft.getCursorX();
     cursor_y = tft.getCursorY();
     return true;
@@ -462,7 +462,7 @@ String generalKeyboard(
     bool mask_input = false
 ) {
     max_FM_size = tftWidth / (LW * FM) - 1;
-    max_FP_size = tftWidth / (LW)-2;
+    max_FP_size = tftWidth / FONT_W(FP) - 2;
     resetTftDisplay();
     epaperRequestFullRefresh(); // e-paper: wipe the previous screen's ghosts (no-op elsewhere)
     touchPoint.Clear();
@@ -517,18 +517,20 @@ String generalKeyboard(
 
     const int PAD = FP + 1;
     const int KBLH = (BORDER_OFFSET_FROM_SCREEN_EDGE + 1) + LH * FM;
-    const int counter_height = LH * FP;
+    const int counter_height = FONT_H(FP);
     const int top_button_text_y = (FP + 1) + (KBLH - LH * FM) / 2;
     const int counter_y = KBLH + 4;
     const int textbox_y = KBLH + counter_height + 5;
     const int textbox_text_y = textbox_y + 2;
-    const int keyboard_start_y = textbox_y + KBLH + 2;
+    // Long texts are split in two lines of small font, which may need a taller box
+    const int textbox_h = max(KBLH, 2 * FONT_H(FP) + 3);
+    const int keyboard_start_y = textbox_y + textbox_h + 2;
 
     const int password_button_x = 6 * PAD + 15 * LW * FM + HAS_1_BUTTON * (PAD + 4 * LW * FM);
     const int password_button_width = tftWidth - password_button_x - PAD;
 #if defined(HAS_TOUCH)
     // Keep existing controls in place and only add Show/Hide when its label fits.
-    const bool password_toggle = mask_input && password_button_width >= 4 * LW * FP + 2 * PAD;
+    const bool password_toggle = mask_input && password_button_width >= 4 * FONT_W(FP) + 2 * PAD;
 #else
     const bool password_toggle = false;
 #endif
@@ -623,7 +625,9 @@ String generalKeyboard(
                     );
                 }
 
-                tft.drawRect(3, textbox_y, tftWidth - 3, KBLH, bruceConfig.priColor); // typed string border
+                tft.drawRect(
+                    3, textbox_y, tftWidth - 3, textbox_h, bruceConfig.priColor
+                ); // typed string border
 
                 /* Highlight the corresponding button when the user cursor is over it */
                 // OK
@@ -744,7 +748,7 @@ String generalKeyboard(
                     tft.drawCentreString(
                         show_password ? "Hide" : "Show",
                         btns_layout[password_button][0] + btns_layout[password_button][1] / 2,
-                        2 + (KBLH - LH * FP) / 2,
+                        2 + (KBLH - FONT_H(FP)) / 2,
                         1
                     );
                     tft.setTextSize(FM);
@@ -756,14 +760,14 @@ String generalKeyboard(
             tft.setTextColor(getComplementaryColor2(bruceConfig.bgColor), bruceConfig.bgColor);
             String chars_counter = String(current_text.length()) + "/" + String(max_size);
             tft.fillRect(
-                tftWidth - ((chars_counter.length() * LW * FP) + 2 * BORDER_PAD_X),
+                tftWidth - ((chars_counter.length() * FONT_W(FP)) + 2 * BORDER_PAD_X),
                 counter_y,
-                (chars_counter.length() * LW * FP) + 2 * BORDER_PAD_X,
-                LH * FP,
+                (chars_counter.length() * FONT_W(FP)) + 2 * BORDER_PAD_X,
+                FONT_H(FP),
                 bruceConfig.bgColor
             ); // clear previous text
             tft.drawString(
-                chars_counter, tftWidth - ((chars_counter.length() * LW * FP) + BORDER_PAD_X), counter_y
+                chars_counter, tftWidth - ((chars_counter.length() * FONT_W(FP)) + BORDER_PAD_X), counter_y
             );
 
             // Prints the title of the textbox, it should report what the user has to write in it
@@ -777,9 +781,9 @@ String generalKeyboard(
             // reset the text box if needed
             if (current_text.length() == (max_FM_size) || current_text.length() == (max_FM_size + 1) ||
                 current_text.length() == (max_FP_size) || current_text.length() == (max_FP_size + 1))
-                tft.fillRect(3, textbox_y, tftWidth - 3, KBLH, bruceConfig.bgColor);
+                tft.fillRect(3, textbox_y, tftWidth - 3, textbox_h, bruceConfig.bgColor);
             // Clear all old glyphs when toggling visibility or deleting text.
-            if (mask_input) tft.fillRect(4, textbox_y + 1, tftWidth - 5, KBLH - 2, bruceConfig.bgColor);
+            if (mask_input) tft.fillRect(4, textbox_y + 1, tftWidth - 5, textbox_h - 2, bruceConfig.bgColor);
             // write the text
             tft.setTextColor(getComplementaryColor2(bruceConfig.bgColor));
 
@@ -793,7 +797,7 @@ String generalKeyboard(
                     tft.drawString(
                         visible_text.substring(max_FP_size, current_text.length()),
                         5,
-                        textbox_text_y + LH * FP
+                        textbox_text_y + FONT_H(FP)
                     );
                 } else {
                     tft.drawString(visible_text, 5, textbox_text_y);
@@ -803,7 +807,7 @@ String generalKeyboard(
                 tft.drawString(visible_text, 5, textbox_text_y);
             }
             // Draw the textbox border again(?)
-            tft.drawRect(3, textbox_y, tftWidth - 3, KBLH, bruceConfig.priColor); // typed string border
+            tft.drawRect(3, textbox_y, tftWidth - 3, textbox_h, bruceConfig.priColor); // typed string border
 
             tft.setTextColor(getComplementaryColor2(bruceConfig.bgColor), bruceConfig.bgColor);
             tft.setTextSize(FM);
@@ -850,11 +854,12 @@ String generalKeyboard(
         if (current_text.length() > max_FM_size) {
             tft.setTextSize(FP);
             if (current_text.length() > (max_FP_size)) {
-                cursor_y = textbox_text_y + LH * FP;
-                cursor_x = BORDER_OFFSET_FROM_SCREEN_EDGE + (current_text.length() - max_FP_size) * LW * FP;
+                cursor_y = textbox_text_y + FONT_H(FP);
+                cursor_x =
+                    BORDER_OFFSET_FROM_SCREEN_EDGE + (current_text.length() - max_FP_size) * FONT_W(FP);
             } else {
                 cursor_y = textbox_text_y;
-                cursor_x = BORDER_OFFSET_FROM_SCREEN_EDGE + current_text.length() * LW * FP;
+                cursor_x = BORDER_OFFSET_FROM_SCREEN_EDGE + current_text.length() * FONT_W(FP);
             }
         } else {
             cursor_y = textbox_text_y;
@@ -1250,11 +1255,11 @@ String generalKeyboard(
                         tft.setTextSize(FP);
                         fontSize = FP;
                     } else tft.setTextSize(FM);
-                    tft.setCursor((cursor_x - fontSize * LW), cursor_y);
+                    tft.setCursor((cursor_x - FONT_W(fontSize)), cursor_y);
                     tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
                     tft.print(" ");
                     tft.setTextColor(getComplementaryColor2(bruceConfig.bgColor), 0x5AAB);
-                    tft.setCursor(cursor_x - fontSize * LW, cursor_y);
+                    tft.setCursor(cursor_x - FONT_W(fontSize), cursor_y);
                     cursor_x = tft.getCursorX();
                     cursor_y = tft.getCursorY();
                     if (current_text.length() == max_FM_size) redraw = true;

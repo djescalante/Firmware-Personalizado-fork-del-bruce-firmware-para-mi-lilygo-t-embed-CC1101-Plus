@@ -603,7 +603,7 @@ private:
 
         // poll() blocks in this function, so u2f_setup() cannot repaint the
         // status screen until the user confirms. Show the prompt right here.
-        tft.fillRect(0, 84, tftWidth, tftHeight - 84, bruceConfig.bgColor);
+        tft.fillRect(0, 90, tftWidth, tftHeight - 90, bruceConfig.bgColor);
         tft.setTextSize(2);
         tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
         tft.setCursor(6, 94);
@@ -1715,10 +1715,11 @@ U2fHidDevice &u2fDevice() {
 }
 
 namespace {
-const int u2fTitleY = BORDER_PAD_X;
-const int u2fBodyStartY = u2fTitleY + LH * FM + 12;
-const int u2fLineStep = LH * FP + 6;
-const int u2fRuntimeY = u2fBodyStartY + 3 * u2fLineStep + 6;
+// Macros, not constants: the small font can change at runtime
+#define u2fTitleY BORDER_PAD_X
+#define u2fBodyStartY (u2fTitleY + LH * FM + 12)
+#define u2fLineStep (FONT_H(FP) + 6)
+#define u2fRuntimeY (u2fBodyStartY + 3 * u2fLineStep + 6)
 } // namespace
 
 void drawU2fStatusScreen() {
@@ -1743,10 +1744,11 @@ void updateU2fRuntimeInfo(const U2fHidDevice &device) {
     tft.setCursor(BORDER_OFFSET_FROM_SCREEN_EDGE + 1, u2fRuntimeY + BORDER_PAD_X);
     tft.print(device.waitingForPresence() ? "Confirm now" : "Waiting...");
     tft.setTextSize(1);
-    tft.setCursor(6, 124);
+    const int countersY = u2fRuntimeY + BORDER_PAD_X + LH * FM + 12;
+    tft.setCursor(6, countersY);
     tft.print("RX: "); tft.print(device.rxPackets());
     tft.print(" TX: "); tft.print(device.txPackets());
-    tft.setCursor(6, 138);
+    tft.setCursor(6, countersY + u2fLineStep);
     tft.print("TX errors: "); tft.print(device.txFailures());
     tft.setTextSize(FP);
 }

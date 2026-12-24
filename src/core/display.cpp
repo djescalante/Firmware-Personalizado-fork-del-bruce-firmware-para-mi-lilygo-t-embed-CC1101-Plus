@@ -71,7 +71,9 @@ void displayScrollingText(const String &text, Opt_Coord &coord, bool highlight) 
             displayText.substring(i, i + (coord.size - 1)); // Display charLimit characters at a time
         // Clear the previous text before printing the new one, on the same background the
         // text is printed on.
-        tft.fillRect(coord.x, coord.y, (coord.size - 1) * LW * tft.getTextSize(), LH * tft.getTextSize(), bg);
+        tft.fillRect(
+            coord.x, coord.y, (coord.size - 1) * FONT_W(tft.getTextSize()), FONT_H(tft.getTextSize()), bg
+        );
         tft.setCursor(coord.x, coord.y);
         tft.print(scrollingPart);
         _lastmillis = millis();
@@ -324,7 +326,7 @@ void displayRedStripe(const String &text, uint16_t fgcolor, uint16_t bgcolor) {
 
     // Calculate max chars per line based on font size
     int maxCharsFM = (tftWidth - 2 * BORDER_PAD_X) / (LW * FM);
-    int maxCharsFP = (tftWidth - 2 * BORDER_PAD_X) / (LW * FP);
+    int maxCharsFP = (tftWidth - 2 * BORDER_PAD_X) / (FONT_W(FP));
 
     // Determine if we need to wrap the text
     std::vector<String> wrappedLines;
@@ -340,7 +342,7 @@ void displayRedStripe(const String &text, uint16_t fgcolor, uint16_t bgcolor) {
     }
 
     // Line pitch must fit the actual glyph height at this size, or wrapped lines overlap.
-    int lineHeight = LH * size + 2;
+    int lineHeight = FONT_H(size) + 2;
     int boxHeight = wrappedLines.size() * lineHeight + 8;
 
     tft.drawPixel(0, 0, 0);
@@ -597,7 +599,7 @@ void padprintln(const String &s, int16_t padx) {
 
     String buff;
     size_t start = 0;
-    int _maxCharsInLine = (tftWidth - (padx + 1) * BORDER_PAD_X) / (FP * LW);
+    int _maxCharsInLine = (tftWidth - (padx + 1) * BORDER_PAD_X) / (FONT_W(FP));
 
     // automatically split into multiple lines
     while (!(buff = s.substring(start, start + _maxCharsInLine)).isEmpty()) {
@@ -615,7 +617,7 @@ void padprintln(const char str[], int16_t padx) {
 
     String buff;
     size_t start = 0;
-    int _maxCharsInLine = (tftWidth - (padx + 1) * BORDER_PAD_X) / (FP * LW);
+    int _maxCharsInLine = (tftWidth - (padx + 1) * BORDER_PAD_X) / (FONT_W(FP));
 
     // automatically split into multiple lines
     while (!(buff = String(str).substring(start, start + _maxCharsInLine)).isEmpty()) {
@@ -1178,7 +1180,7 @@ int loopOptions(
 ** Dependencia: prog_handler =>>    0 - Flash, 1 - LittleFS
 ***************************************************************************************/
 void progressHandler(int progress, size_t total, const String &message) {
-    int barHeight = LH * FP + 5;
+    int barHeight = FONT_H(FP) + 5;
     int barY = tftHeight - barHeight - BORDER_PAD_Y;
     int barWidth = map(progress, 0, total, 0, tftWidth - 4 * BORDER_PAD_X);
     if (barWidth < 3) {
@@ -1468,7 +1470,7 @@ void drawSubmenu(int index, std::vector<Option> &options, const char *title, boo
     const int titleY = STATUS_BAR_HEIGHT - max(0, 6 - unit);
     const int titleGap = max(1, unit - 1);
     int contentTop = titleY + max(2, unit / 2 + 1); // no title: just clear the status bar
-    if (hasTitle) contentTop = titleY + LH * FP + titleGap;
+    if (hasTitle) contentTop = titleY + FONT_H(FP) + titleGap;
 #if defined(HAS_TOUCH)
     const int noBorderBottom = tftHeight - 5; // keep a gap above the footer buttons
 #else
@@ -1621,9 +1623,7 @@ void drawSubmenu(int index, std::vector<Option> &options, const char *title, boo
         const int tickW = 16 * min(h, 40) / 34; // tick width, scaled with the row height
         const int textPadRight =
             marked ? textPadR + tickW + 6 : textPadR; // marked items keep room for the tick
-        const int charW =
-            6 *
-            itemTextSize; // glyph width of the font drawString() uses below (font 1 = 6 px); LW can differ
+        const int charW = FONT_W(itemTextSize);       // glyph width of the font drawString() uses below
         const int maxChars = max(1, (w - (textX - x) - textPadRight) / charW);
         const int textLen = static_cast<int>(text.length());
 #if defined(E_PAPER_DISPLAY)
@@ -1773,7 +1773,7 @@ void drawStatusBar(bool showBattery) {
 
     if (clock_set) {
         setTftDisplay(BORDER_PAD_X, STATUS_TEXT_Y, bruceConfig.priColor, FP, bruceConfig.bgColor);
-        tft.fillRect(BORDER_PAD_X, STATUS_TEXT_Y, LW * FP * 10, LH * FP, bruceConfig.bgColor);
+        tft.fillRect(BORDER_PAD_X, STATUS_TEXT_Y, FONT_W(FP) * 10, FONT_H(FP), bruceConfig.bgColor);
 #if defined(HAS_RTC)
         updateTimeStr(_rtc.getTimeStruct());
 #else
@@ -1882,19 +1882,19 @@ void printTitle(const String &title) {
 
     // Scale down title font if it doesn't fit the screen width
     int titleSize = FM;
-    while (titleSize > FP && (int)(t.length() * titleSize * LW) > tftWidth - 2 * BORDER_PAD_X) {
+    while (titleSize > FP && (int)(t.length() * FONT_W(titleSize)) > tftWidth - 2 * BORDER_PAD_X) {
         titleSize--;
     }
 
     tft.setTextSize(titleSize);
-    tft.setCursor((tftWidth - (t.length() * titleSize * LW)) / 2, BORDER_PAD_Y);
+    tft.setCursor((tftWidth - (t.length() * FONT_W(titleSize))) / 2, BORDER_PAD_Y);
     tft.println(t);
 
     tft.setTextSize(FP);
 }
 
 void printSubtitle(const String &subtitle, bool withLine) {
-    int16_t cursorX = (tftWidth - (subtitle.length() * FP * LW)) / 2;
+    int16_t cursorX = (tftWidth - (subtitle.length() * FONT_W(FP))) / 2;
     tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
     tft.setTextSize(FP);
 
@@ -1912,19 +1912,19 @@ void printSubtitle(const String &subtitle, bool withLine) {
 
 void printFootnote(const String &text) {
     tft.setTextSize(FP);
-    tft.drawRightString(text, tftWidth - BORDER_PAD_X, tftHeight - BORDER_PAD_X - FP * LH, SMOOTH_FONT);
+    tft.drawRightString(text, tftWidth - BORDER_PAD_X, tftHeight - BORDER_PAD_X - FONT_H(FP), SMOOTH_FONT);
 }
 
 void printCenterFootnote(const String &text) {
     tft.fillRect(
         BORDER_PAD_X,
-        tftHeight - BORDER_PAD_X - FP * LH,
+        tftHeight - BORDER_PAD_X - FONT_H(FP),
         tftWidth - 2 * BORDER_PAD_X,
-        FP * LH,
+        FONT_H(FP),
         bruceConfig.bgColor
     );
     tft.setTextSize(FP);
-    tft.drawCentreString(text, tftWidth / 2, tftHeight - BORDER_PAD_X - FP * LH, SMOOTH_FONT);
+    tft.drawCentreString(text, tftWidth / 2, tftHeight - BORDER_PAD_X - FONT_H(FP), SMOOTH_FONT);
 }
 
 void drawBatteryStatus(uint8_t bat) {
@@ -1945,7 +1945,7 @@ void drawBatteryStatus(uint8_t bat) {
     const int barW = battW - 2 * insetX;
     const int barH = battH - 2 * insetY;
     const int textGap = FP + 3;
-    const int textClearW = 4 * LW * FP + 4; // fits "100%" / "CHG"
+    const int textClearW = 4 * FONT_W(FP) + 4; // fits "100%" / "CHG"
 
     tft.fillRect(battX - textGap - textClearW, battY, textClearW, battH + 1, bruceConfig.bgColor);
     int textY = STATUS_TEXT_Y; // top-align with the clock/version text drawn at STATUS_TEXT_Y

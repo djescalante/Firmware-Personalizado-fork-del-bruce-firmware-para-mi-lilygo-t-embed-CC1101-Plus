@@ -2995,8 +2995,8 @@ static BleUiGeom bleUiGeom() {
     g.listL = 8;
     g.listW = tftWidth - 16;
     g.top = BORDER_PAD_Y + 8 * FM + 3; // just below the Bruce title
-    g.footY = tftHeight - 8 * FP - 6;
-    g.rowH = 8 * FP + 6;
+    g.footY = tftHeight - FONT_H(FP) - 6;
+    g.rowH = FONT_H(FP) + 6;
     int avail = g.footY - g.top - 2;
     if (avail < g.rowH) avail = g.rowH;
     g.rows = avail / g.rowH;
@@ -3106,7 +3106,7 @@ static int bleListLoop(
             }
 
             // Position readout: the list is windowed, so say where we are.
-            tft.fillRect(g.listL, g.footY, g.listW, 8 * FP, bruceConfig.bgColor);
+            tft.fillRect(g.listL, g.footY, g.listW, FONT_H(FP), bruceConfig.bgColor);
             tft.setTextSize(FP);
             String pos = String(sel + 1) + "/" + String(count);
             int posW = tft.textWidth(pos.c_str());
@@ -3141,7 +3141,7 @@ static BleRowDrawer bleTextRow(const char *const *items) {
     return [items](int idx, int x, int y, int w, bool sel) {
         uint16_t fg = sel ? bruceConfig.bgColor : bruceConfig.priColor;
         uint16_t bg = sel ? bruceConfig.priColor : bruceConfig.bgColor;
-        const int cw = FP * LW;
+        const int cw = FONT_W(FP);
         tft.setTextColor(fg, bg);
         tft.drawString(String(idx + 1) + ".", x, y, 1);
         tft.drawString(bleFit(items[idx], w - 4 * cw), x + 4 * cw, y, 1);
@@ -4031,9 +4031,7 @@ void BLE_Sniffer() {
 
                     tft.setTextColor(TFT_DARKGREY, bruceConfig.bgColor);
                     tft.setCursor(10, tftHeight - 20);
-                    tft.drawString(
-                        "PREV/NEXT: Navigate  SEL: View Details  ESC: Back", 10, tftHeight - 20, 1
-                    );
+                    tft.drawString("PREV/NEXT: Move  SEL: View  ESC: Back", 10, tftHeight - 20, 1);
                     redraw = false; // view screen
                     TouchFooter();
                 }
@@ -4339,7 +4337,7 @@ String selectTargetFromScan(const char *title) {
         uint16_t fg = sel ? bruceConfig.bgColor : bruceConfig.priColor;
         uint16_t bg = sel ? bruceConfig.priColor : bruceConfig.bgColor;
         uint16_t dim = sel ? bruceConfig.bgColor : bleDim();
-        const int cw = FP * LW;
+        const int cw = FONT_W(FP);
         tft.setTextSize(FP);
 
         // the ordinal is the ID the list never had
@@ -4437,7 +4435,7 @@ String selectMultipleTargetsFromScan(const char *title, std::vector<NimBLEAddres
                        ) {
         uint16_t fg = sel ? bruceConfig.bgColor : bruceConfig.priColor;
         uint16_t bg = sel ? bruceConfig.priColor : bruceConfig.bgColor;
-        const int cw = FP * LW;
+        const int cw = FONT_W(FP);
         tft.setTextSize(FP);
         tft.setTextColor(fg, bg);
 
@@ -5712,7 +5710,7 @@ void runHFPHIDPivotAttack(NimBLEAddress target) {
 // 6px cell. Returns the y just past the last line drawn.
 static int bleWrapText(const String &text, int x, int y, int w, int bottom) {
     tft.setTextSize(FP);
-    int lh = 8 * FP + 2;
+    int lh = FONT_H(FP) + 2;
     int start = 0;
     const int len = text.length();
     while (start < len && y + lh <= bottom) {
@@ -5753,7 +5751,7 @@ void showAttackProgress(const char *message, uint16_t color) {
     const char *spinner = "|/-\\";
     tft.setTextSize(FP);
     tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
-    tft.drawString(String(spinner[spinnerPos++ % 4]), g.listL + g.listW - FP * LW, g.footY, 1);
+    tft.drawString(String(spinner[spinnerPos++ % 4]), g.listL + g.listW - FONT_W(FP), g.footY, 1);
 }
 
 void showAttackResult(bool success, const char *message) {
@@ -5902,7 +5900,7 @@ void showDeviceInfoScreen(
                 tft.drawString(rows[idx], textX, y, 1);
             }
 
-            tft.fillRect(g.listL, g.footY, g.listW, 8 * FP, bruceConfig.bgColor);
+            tft.fillRect(g.listL, g.footY, g.listW, FONT_H(FP), bruceConfig.bgColor);
             bool more = (int)rows.size() > perPage;
             tft.setTextColor(bleDim(), bruceConfig.bgColor);
             tft.drawString(more ? "PREV/NEXT scroll  ESC back" : "SEL / ESC back", g.listL, g.footY, 1);

@@ -555,8 +555,8 @@ void rf_draw_capture_list(
     if (full) drawMainBorderWithTitle(title);
 
     int y = BORDER_PAD_Y + FM * LH + 4;
-    int lineH = FP * LH + 4;
-    int listBottom = tftHeight - BORDER_PAD_X - 2 * (FP * LH) - 4;
+    int lineH = FONT_H(FP) + 4;
+    int listBottom = tftHeight - BORDER_PAD_X - 2 * (FONT_H(FP)) - 4;
 
     tft.setTextSize(FP);
     tft.setTextColor(getColorVariation(bruceConfig.priColor), bruceConfig.bgColor);
@@ -566,7 +566,7 @@ void rf_draw_capture_list(
     tft.drawString(status, BORDER_PAD_X, y, SMOOTH_FONT);
 
     String counter = String((int)labels.size()) + "/" + String(capacity);
-    tft.drawString(counter, tftWidth - BORDER_PAD_X - (int)counter.length() * FP * LW, y, SMOOTH_FONT);
+    tft.drawString(counter, tftWidth - BORDER_PAD_X - (int)counter.length() * FONT_W(FP), y, SMOOTH_FONT);
     }
     y += lineH + 2;
 
@@ -588,7 +588,7 @@ void rf_draw_capture_list(
         if (scrollOffset < 0) scrollOffset = 0;
 
         int rowW = tftWidth - 2 * BORDER_PAD_X;
-        int maxChars = max(8, (rowW - 6) / (FP * LW));
+        int maxChars = max(8, (rowW - 6) / (FONT_W(FP)));
 
         for (int i = 0; i < visibleItems && (scrollOffset + i) < (int)labels.size(); i++) {
             int itemIdx = scrollOffset + i;
@@ -610,7 +610,7 @@ void rf_draw_capture_list(
             tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
             if (scrollOffset > 0) tft.drawString("^", tftWidth - BORDER_PAD_X - 6, listBottom, SMOOTH_FONT);
             if (scrollOffset + visibleItems < (int)labels.size())
-                tft.drawString("v", tftWidth - BORDER_PAD_X - 6, listBottom + FP * LH, SMOOTH_FONT);
+                tft.drawString("v", tftWidth - BORDER_PAD_X - 6, listBottom + FONT_H(FP), SMOOTH_FONT);
         }
     }
 
@@ -618,12 +618,12 @@ void rf_draw_capture_list(
     if (footerChanged) {
     tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
     tft.setTextSize(FP);
-    if (!full) tft.fillRect(BORDER_PAD_X, tftHeight - BORDER_PAD_X - FP * LH,
-                           tftWidth - 2 * BORDER_PAD_X, FP * LH, bruceConfig.bgColor);
+    if (!full) tft.fillRect(BORDER_PAD_X, tftHeight - BORDER_PAD_X - FONT_H(FP),
+                           tftWidth - 2 * BORDER_PAD_X, FONT_H(FP), bruceConfig.bgColor);
     tft.drawCentreString(
         footer,
         tftWidth / 2,
-        tftHeight - BORDER_PAD_X - FP * LH,
+        tftHeight - BORDER_PAD_X - FONT_H(FP),
         SMOOTH_FONT
     );
     }
@@ -805,7 +805,7 @@ void RFScan::show_signal_info(int index) {
 
     tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
     tft.drawCentreString(
-        "Press any key", tftWidth / 2, tftHeight - BORDER_PAD_X - FP * LH, SMOOTH_FONT
+        "Press any key", tftWidth / 2, tftHeight - BORDER_PAD_X - FONT_H(FP), SMOOTH_FONT
     );
 
     rf_wait_any_key();

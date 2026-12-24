@@ -8,7 +8,7 @@
 // Plot band, derived from the panel so the graph never collides with the title
 // bar or the status line on any of the supported screens.
 static inline int rf_plot_top() { return BORDER_PAD_Y + 8 * FM + 2; }
-static inline int rf_plot_bot() { return tftHeight - 8 * FP - 8; }
+static inline int rf_plot_bot() { return tftHeight - FONT_H(FP) - 8; }
 // Side margins keep the graph clear of the rounded theme border at x = 5.
 static inline int rf_plot_left() { return 8; }
 static inline int rf_plot_width() { return tftWidth - 16; }
@@ -24,7 +24,7 @@ static inline uint16_t rf_label_color() {
 static void draw_rf_header(const String &title, const String &info) {
     drawMainBorderWithTitle(title);
     tft.setTextSize(FP);
-    tft.fillRect(rf_plot_left(), rf_plot_bot() + 2, rf_plot_width(), 8 * FP, bruceConfig.bgColor);
+    tft.fillRect(rf_plot_left(), rf_plot_bot() + 2, rf_plot_width(), FONT_H(FP), bruceConfig.bgColor);
     tft.setTextColor(rf_label_color(), bruceConfig.bgColor);
     tft.drawString(info, rf_plot_left(), rf_plot_bot() + 2, 1);
 }
@@ -167,8 +167,8 @@ void rf_SquareWave() {
     const int bot = rf_plot_bot();
     // Left gutter for the Y (logic level) labels and a bottom strip for the
     // X (time) labels, so the trace never paints over the numbering.
-    const int gutter = FP * LW + 4;
-    const int xLabelH = 8 * FP + 2;
+    const int gutter = FONT_W(FP) + 4;
+    const int xLabelH = FONT_H(FP) + 2;
     const int drawLeft = rf_plot_left() + gutter;
     const int drawRight = rf_plot_left() + rf_plot_width();
     const int drawW = drawRight - drawLeft;
@@ -208,8 +208,8 @@ void rf_SquareWave() {
         tft.drawFastHLine(drawLeft, yLo, drawW, grid);
 
         tft.setTextColor(label, bruceConfig.bgColor);
-        tft.drawString("1", rf_plot_left(), yHi - (8 * FP) / 2, 1); // Y: logic level
-        tft.drawString("0", rf_plot_left(), yLo - (8 * FP) / 2, 1);
+        tft.drawString("1", rf_plot_left(), yHi - (FONT_H(FP)) / 2, 1); // Y: logic level
+        tft.drawString("0", rf_plot_left(), yLo - (FONT_H(FP)) / 2, 1);
 
         // X: absolute time of the visible window (each pixel = TIME_DIVIDER us)
         int startUs = scrollPx * TIME_DIVIDER;
@@ -316,7 +316,7 @@ void rf_CC1101_rssi() {
     // panel instead of assuming a 120px tall screen.
     const int top = rf_plot_top();
     const int bot = rf_plot_bot();
-    const int axisX = rf_plot_left() + 3 * FP * LW + 2;
+    const int axisX = rf_plot_left() + 3 * FONT_W(FP) + 2;
     const int graph_size = rf_plot_left() + rf_plot_width() - axisX - 2;
     std::vector<int> signal(graph_size, -95);
     const size_t freq_count = sizeof(subghz_frequency_list) / sizeof(float);
@@ -341,7 +341,7 @@ void rf_CC1101_rssi() {
                 tft.drawFastVLine(axisX, top, bot - top, bruceConfig.priColor);
                 tft.setTextColor(rf_label_color(), bruceConfig.bgColor);
                 for (int dbm = -95; dbm <= -20; dbm += 15) {
-                    int y = rssiY(dbm) - (8 * FP) / 2;
+                    int y = rssiY(dbm) - (FONT_H(FP)) / 2;
                     tft.drawString(String(dbm), 8, y, 1);
                     tft.drawFastHLine(axisX - 2, rssiY(dbm), 3, rf_grid_color());
                 }

@@ -155,10 +155,10 @@ void drawAnalyzer(
         const int row = i / 2;
         String apText = String(i + 1) + ". Ch" + String(displayAps[i].channel) + " " +
                         String(displayAps[i].rssi) + " " + displayAps[i].name;
-        const int maxChars = columnWidth / (LW * 1) - 1;
+        const int maxChars = columnWidth / FONT_W(1) - 1;
         if (apText.length() > maxChars) apText = apText.substring(0, maxChars);
         tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
-        tft.drawString(apText, column * columnWidth + left, listTop + row * LH, 1);
+        tft.drawString(apText, column * columnWidth + left, listTop + row * FONT_H(1), 1);
     }
 }
 

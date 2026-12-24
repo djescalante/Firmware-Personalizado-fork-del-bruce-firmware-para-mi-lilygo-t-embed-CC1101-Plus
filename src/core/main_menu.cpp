@@ -169,7 +169,7 @@ void MainMenu::buildGridLayout(int itemCount) {
 
     _grid.labelSize = _grid.cellW >= 8 * LW * FM ? FM : FP;
     // Everything the cell has left once the label and a thin margin are taken out
-    _grid.iconBox = _grid.cellH - LH * _grid.labelSize - 6;
+    _grid.iconBox = _grid.cellH - FONT_H(_grid.labelSize) - 6;
     if (_grid.iconBox > _grid.cellW - 4) _grid.iconBox = _grid.cellW - 4; // narrow cells cap it
     if (_grid.iconBox < 12) _grid.iconBox = 12;
 
@@ -262,13 +262,13 @@ void MainMenu::drawGridCell(int index, bool selected) {
     if (item)
         item->drawIconInBox(x + _grid.cellW / 2, y + 3 + _grid.iconBox / 2, _grid.iconBox, fgColor, bgColor);
 
-    int maxChars = (_grid.cellW - 4) / (LW * _grid.labelSize);
+    int maxChars = (_grid.cellW - 4) / (FONT_W(_grid.labelSize));
     tft.setTextSize(_grid.labelSize);
     tft.setTextColor(fgColor, bgColor);
     tft.drawCentreString(
         options[index].label.substring(0, maxChars),
         x + _grid.cellW / 2,
-        y + _grid.cellH - LH * _grid.labelSize - 3,
+        y + _grid.cellH - FONT_H(_grid.labelSize) - 3,
         1
     );
 }

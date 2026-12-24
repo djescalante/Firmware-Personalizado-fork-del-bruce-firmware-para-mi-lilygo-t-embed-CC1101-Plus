@@ -597,15 +597,15 @@ static String mj_formatAddr(const MjTarget &t) {
 
 static void mj_drawScanScreen(uint8_t currentCh, bool initial) {
     int contentY = BORDER_PAD_Y + FM * LH + 4; // Below title
-    int footerH = FP * LH + 4;
-    int listY = contentY + 14; // Below status line
+    int footerH = FONT_H(FP) + 4;
+    int listY = contentY + FONT_H(FP) + 6; // Below status line
     int listH = tftHeight - listY - footerH - 6;
 
     if (initial) { drawMainBorderWithTitle("MOUSEJACK SCAN"); }
 
     // Status line (below title, inside border)
     tft.setTextSize(FP);
-    int rowH = LH * FP + 4;
+    int rowH = FONT_H(FP) + 4;
     tft.fillRect(7, contentY, tftWidth - 14, rowH, bruceConfig.bgColor);
     tft.setTextColor(TFT_GREEN, bruceConfig.bgColor);
     char statusBuf[40];
@@ -631,8 +631,8 @@ static void mj_drawScanScreen(uint8_t currentCh, bool initial) {
     }
 
     // Footer (inside border)
-    int footerY = tftHeight - BORDER_PAD_X - FP * LH - 2;
-    tft.fillRect(7, footerY, tftWidth - 14, FP * LH, bruceConfig.bgColor);
+    int footerY = tftHeight - BORDER_PAD_X - FONT_H(FP) - 2;
+    tft.fillRect(7, footerY, tftWidth - 14, FONT_H(FP), bruceConfig.bgColor);
     tft.setTextColor(TFT_DARKGREY, bruceConfig.bgColor);
     tft.drawCentreString("[ESC] Stop", tftWidth / 2, footerY, 1);
 }
@@ -755,10 +755,10 @@ static void mj_attackString(int targetIndex) {
     tft.drawCentreString(
         "[" + String(mj_getTypeLabel(target.type)) + "] " + mj_formatAddr(target), tftWidth / 2, cy, 1
     );
-    cy += LH * FP + 8;
+    cy += FONT_H(FP) + 8;
     tft.setTextColor(TFT_GREEN, bruceConfig.bgColor);
     tft.drawCentreString("Sending keystrokes...", tftWidth / 2, cy, 1);
-    cy += LH * FP + 8;
+    cy += FONT_H(FP) + 8;
 
     // Show first 30 chars of the text
     String preview = text.substring(0, 30);
@@ -812,10 +812,10 @@ static void mj_attackDucky(int targetIndex) {
     tft.drawCentreString(
         "[" + String(mj_getTypeLabel(target.type)) + "] " + mj_formatAddr(target), tftWidth / 2, cy, 1
     );
-    cy += LH * FP + 8;
+    cy += FONT_H(FP) + 8;
     tft.setTextColor(TFT_GREEN, bruceConfig.bgColor);
     tft.drawCentreString("Running script...", tftWidth / 2, cy, 1);
-    cy += LH * FP + 8;
+    cy += FONT_H(FP) + 8;
 
     // Show filename
     int lastSlash = filepath.lastIndexOf('/');

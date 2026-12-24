@@ -134,7 +134,7 @@ void setBrightnessMenu() {
     if (val < 1) val = 1;
 
     const int lineHeight = FM * LH;
-    const int hintHeight = FP * LH;
+    const int hintHeight = FONT_H(FP);
     const int sliderH = 12;
     const int radius = sliderH / 2;
     const int spacing = 8;
@@ -2107,7 +2107,7 @@ void calibrateTouch() {
 
     tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
     tft.setTextSize(FP);
-    const int16_t lineHeight = LH;
+    const int16_t lineHeight = FONT_H(FP);
     int16_t y = (_h - lineHeight * 4) / 2;
     drawCenteredLine("Bruce Touch Calibration", y);
     y += lineHeight;

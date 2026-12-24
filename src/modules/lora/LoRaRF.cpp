@@ -34,7 +34,7 @@ const int maxMessages = 19;
 int contentWidth = tftWidth - 20;
 int yStart = 35;
 int yPos = yStart;
-int ySpacing = LH * FP + 2;
+#define ySpacing (FONT_H(FP) + 2) // not a constant: the small font can change at runtime
 int rightColumnX = tftWidth / 2 + 10;
 SPIClass *loraSpi = nullptr;
 Module *loraModule = nullptr;

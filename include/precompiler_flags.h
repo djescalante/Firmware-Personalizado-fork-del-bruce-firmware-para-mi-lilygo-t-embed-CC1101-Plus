@@ -75,6 +75,16 @@
 #ifndef FG                  // LArge Font -> Fonte Grande
   #define FG 3
 #endif
+// Character cell at a given text size. With SMALL_FONT_8X12, size 1 can use a larger 8x12 font
+// (runtime switch, see lib/TFT_eSPI); every other size keeps scaling the 6x8 one.
+#ifdef SMALL_FONT_8X12
+  extern unsigned char tftFont1Large;
+  #define FONT_W(s) (((s) == 1 && tftFont1Large) ? 8 : LW * (s))
+  #define FONT_H(s) (((s) == 1 && tftFont1Large) ? 12 : LH * (s))
+#else
+  #define FONT_W(s) (LW * (s))
+  #define FONT_H(s) (LH * (s))
+#endif
 #ifndef TOUCH_FOOTER_HEIGHT
   #define TOUCH_FOOTER_HEIGHT (LH * FM + 2 * (FP + 4))
 #endif
