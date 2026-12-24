@@ -2,6 +2,7 @@
 #include "epaper.h"
 #include "core/wifi/webInterface.h" // for server
 #include "core/wifi/wg.h"           //for isConnectedWireguard to print wireguard lock
+#include "hal/inputs/encoder.h"
 #include "hal/power/gauge.h"
 #include "mykeyboard.h"
 #include "settings.h" //for timeStr
@@ -776,6 +777,10 @@ int loopOptions(
     bool tapActivate = false; // A touch tap on an item, activate it like pressing Enter/SEL
     unsigned long menuOpenTs =
         0; // timestamp when this menu was first rendered (per-invocation, not shared across nested menus)
+#ifdef HAS_ENCODER
+    bool selReleased = false; // SEL was let go since this menu opened
+    unsigned long selUpSinceMs = millis();
+#endif
 #if defined(HAS_TOUCH)
     bool showEscButton = useTapToSelect && menuType == MENU_TYPE_REGULAR;
     // Submenu touch state - one "touch" = samples less than 250 ms apart.
@@ -1124,9 +1129,19 @@ int loopOptions(
         // Prevent immediate selection if the SEL button was already being held when the menu opened.
         // Allow a short grace period for the user to release the button first.
         static const unsigned long MENU_SELECT_IGNORE_MS = 600; // ms to ignore SEL after menu opens
+        bool selReady = millis() - menuOpenTs > MENU_SELECT_IGNORE_MS;
+#ifdef HAS_ENCODER
+        // The button state is known here: accept SEL as soon as it has been released for a moment
+        // (longer than the 75 ms a stale SelPress can survive) instead of a fixed wait.
+        static const unsigned long MENU_SELECT_RELEASE_MS = 100;
+        if (!selReleased) {
+            if (hal_encoder_sel_down()) selUpSinceMs = millis();
+            else if (millis() - selUpSinceMs > MENU_SELECT_RELEASE_MS) selReleased = true;
+        }
+        selReady = selReady || selReleased;
+#endif
 
-        if (forceMenuOption >= 0 || tapActivate ||
-            (millis() - menuOpenTs > MENU_SELECT_IGNORE_MS && check(SelPress))) {
+        if (forceMenuOption >= 0 || tapActivate || (selReady && check(SelPress))) {
             tapActivate = false;
             uint16_t chosen = index;
             if (forceMenuOption >= 0) {

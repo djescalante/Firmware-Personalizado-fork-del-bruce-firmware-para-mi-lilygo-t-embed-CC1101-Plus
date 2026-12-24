@@ -9,4 +9,7 @@ void hal_encoder_init(const DeviceEncoder &cfg, EncoderLatchMode mode = EncoderL
 
 void hal_encoder_poll(const DeviceEncoder &cfg);
 
+// Raw state of the encoder button, true while it is held down.
+bool hal_encoder_sel_down();
+
 #endif

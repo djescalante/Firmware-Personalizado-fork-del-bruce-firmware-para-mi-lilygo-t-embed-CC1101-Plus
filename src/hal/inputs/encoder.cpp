@@ -10,6 +10,7 @@
 #include <RotaryEncoder.h>
 
 static RotaryEncoder *halEncoder = nullptr;
+static int halEncoderSelPin = -1;
 
 static IRAM_ATTR void halEncoderTick() { halEncoder->tick(); }
 
@@ -31,6 +32,7 @@ void hal_encoder_init(const DeviceEncoder &cfg, EncoderLatchMode mode) {
         else pinMode(cfg.pin_esc, INPUT);
     }
 
+    halEncoderSelPin = cfg.pin_sel;
     halEncoder = new RotaryEncoder(cfg.pin_a, cfg.pin_b, toLibMode(mode));
     attachInterrupt(digitalPinToInterrupt(cfg.pin_a), halEncoderTick, CHANGE);
     attachInterrupt(digitalPinToInterrupt(cfg.pin_b), halEncoderTick, CHANGE);
@@ -93,10 +95,13 @@ void hal_encoder_poll(const DeviceEncoder &cfg) {
         tm = millis();
     }
 }
+
+bool hal_encoder_sel_down() { return halEncoderSelPin >= 0 && digitalRead(halEncoderSelPin) == LOW; }
 #else
 void hal_encoder_init(const DeviceEncoder &cfg, EncoderLatchMode mode) {
     (void)cfg;
     (void)mode;
 }
 void hal_encoder_poll(const DeviceEncoder &cfg) { (void)cfg; }
+bool hal_encoder_sel_down() { return false; }
 #endif
