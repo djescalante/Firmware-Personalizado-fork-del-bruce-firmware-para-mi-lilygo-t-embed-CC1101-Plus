@@ -1132,13 +1132,15 @@ int loopOptions(
         bool selReady = millis() - menuOpenTs > MENU_SELECT_IGNORE_MS;
 #ifdef HAS_ENCODER
         // The button state is known here: accept SEL as soon as it has been released for a moment
-        // (longer than the 75 ms a stale SelPress can survive) instead of a fixed wait.
+        // (longer than the 75 ms a stale SelPress can survive), but never before MENU_SELECT_MIN_MS,
+        // so a quick double press doesn't run through two menus.
         static const unsigned long MENU_SELECT_RELEASE_MS = 100;
+        static const unsigned long MENU_SELECT_MIN_MS = 300;
         if (!selReleased) {
             if (hal_encoder_sel_down()) selUpSinceMs = millis();
             else if (millis() - selUpSinceMs > MENU_SELECT_RELEASE_MS) selReleased = true;
         }
-        selReady = selReady || selReleased;
+        selReady = selReady || (selReleased && millis() - menuOpenTs > MENU_SELECT_MIN_MS);
 #endif
 
         if (forceMenuOption >= 0 || tapActivate || (selReady && check(SelPress))) {
