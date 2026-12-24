@@ -3182,7 +3182,10 @@ int16_t TFT_eSPI::textWidth(const char *string, uint8_t font)
   isDigits = false;
 #ifdef SMALL_FONT_8X12
   // Only the GLCD font reaches here with 6 pixels per character
-  if (font == 1 && !gfxFont && textsize == 1 && tftFont1Large) return str_width / 6 * 8;
+  #ifdef LOAD_GFXFF
+  if (!gfxFont)
+  #endif
+  if (font == 1 && textsize == 1 && tftFont1Large) return str_width / 6 * 8;
 #endif
   return str_width * textsize;
 }
