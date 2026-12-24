@@ -38,4 +38,13 @@ inline void hal_bright_set(uint8_t pin, uint8_t percent, const HalBrightCurve &c
     hal_bright_set(&pin, 1, percent, curve);
 }
 
+// AW9364 backlight driver (T-Embed CC1101 / Plus). Its EN pin is not a PWM input: it counts
+// pulses. The first rising edge turns it on at full, each further one drops one of 16 levels
+// (wrapping back to full), and holding it LOW for more than 2.5 ms turns it off.
+#define HAL_BRIGHT_AW9364_LEVELS 16
+
+uint8_t hal_bright_aw9364_level(uint8_t percent);                     // 0 = off, 16 = full
+uint8_t hal_bright_aw9364_pulses(uint8_t fromLevel, uint8_t toLevel); // both 1..16
+void hal_bright_aw9364_set(uint8_t pin, uint8_t percent);
+
 #endif

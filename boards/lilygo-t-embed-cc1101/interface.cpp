@@ -194,15 +194,25 @@ void _setup_gpio() {
 ** Description:   second stage gpio setup after TFT is initialized
 ***************************************************************************************/
 void _post_setup_gpio() {
-    // Backlight control via PWM (must be after TFT init)
+    // Backlight control (must be after TFT init)
+#ifdef BACKLIGHT_AW9364
+    hal_bright_aw9364_set(TFT_BL, 100); // Full brightness initially
+#else
     hal_bright_attach(TFT_BL);
     hal_bright_set(TFT_BL, 100); // Full brightness initially
+#endif
 }
 /*********************************************************************
 **  Function: setBrightness
 **  set brightness value
 **********************************************************************/
-void _setBrightness(uint8_t brightval) { hal_bright_set(TFT_BL, brightval); }
+void _setBrightness(uint8_t brightval) {
+#ifdef BACKLIGHT_AW9364
+    hal_bright_aw9364_set(TFT_BL, brightval);
+#else
+    hal_bright_set(TFT_BL, brightval);
+#endif
+}
 
 /*********************************************************************
 ** Function: InputHandler
