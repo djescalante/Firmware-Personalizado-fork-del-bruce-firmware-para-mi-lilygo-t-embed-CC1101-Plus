@@ -1,3 +1,79 @@
+![Bruce Abismo](./media/abismo/banner.png)
+
+# :shark: Bruce Abismo
+
+**Bruce Abismo** es un fork personal de [Bruce](https://github.com/BruceDevices/firmware), el firmware de herramientas de radio y seguridad para ESP32, adaptado a la **LilyGo T-Embed CC1101 Plus**. Conserva las funciones del original y añade herramientas de detección, un tema propio, apps para la SD y varias correcciones para este equipo.
+
+Parte de la versión de desarrollo de Bruce posterior a la 1.17 (commit `9bdfd4b`, 18-dic-2026). El trabajo está en la rama [`mi-bruce`](https://github.com/djescalante/Firmware-Personalizado-fork-del-bruce-firmware-para-mi-lilygo-t-embed-CC1101-Plus/tree/mi-bruce).
+
+## :sparkles: Qué se ha añadido
+
+| Novedad | Dónde está | Qué hace |
+|---|---|---|
+| **Twin Detect** | WiFi | Guardas tus redes de confianza y avisa si aparece otra con el mismo nombre desde un equipo desconocido o con distinta seguridad. |
+| **Tracker Detect** | Bluetooth | Busca rastreadores separados de su dueño (AirTag, SmartTag, Tile, Google) y avisa si uno sigue cerca más de 10 minutos. |
+| **Freq Offset** | RF > Config | Ajuste fino de la frecuencia del CC1101, de -100 a +100 kHz. |
+| **Big Text** | Config > Display & UI | Letra pequeña más legible dentro de las apps (8x12 en lugar de 6x8). Se puede desactivar. |
+| **Tema Abismo** | [`sd_files/themes/Abismo`](./sd_files/themes/Abismo) | 17 pantallas de menú en español, arranque animado, colores y LED. Los submenús siguen en inglés. |
+| **Apps Abismo** | [`sd_files/apps_abismo`](./sd_files/apps_abismo) | Sonar, Guardián, Estación y Mascota. Funcionan desde la SD y no ocupan espacio en el firmware. |
+
+### Tema Abismo
+
+![Pantallas del tema Abismo](./media/abismo/tema.png)
+
+### Apps para la SD
+
+![Sonar, Guardián, Estación y Mascota](./media/abismo/apps.png)
+
+- **Sonar:** radar de WiFi, Bluetooth y Sub-GHz. Más cerca del centro significa más señal; el ángulo no indica dirección.
+- **Guardián:** aprende lo que hay a tu alrededor y avisa de redes clonadas, equipos nuevos y redes que desaparecen.
+- **Estación:** lee sensores de temperatura y humedad por radio (433 MHz, y también 315, 868 y 915) y guarda el historial.
+- **Mascota:** un pez que crece con cada red nueva que encuentras.
+
+_Las imágenes del tema y de las apps son simulaciones con datos de ejemplo, no fotos del equipo._
+
+## :wrench: Qué se ha corregido
+
+- **Brillo de la pantalla:** ya no salta de un nivel a otro. El chip de este equipo se regula por pulsos y Bruce lo trataba como PWM.
+- **Menús lentos:** cada menú ignoraba el botón durante 0,6 s al abrirse. Ahora son 0,3 s.
+- **Frecuencia Sub-GHz:** se quitó un desvío fijo de entre 38 y 125 kHz que se sumaba a la frecuencia elegida ([issue 3187 de Bruce](https://github.com/BruceDevices/firmware/issues/3187)).
+- **Jam Detect:** mide la tasa durante un segundo real para evitar falsas alarmas, cubre también los canales 12 y 13, muestra la red afectada y guarda un registro CSV.
+- **Channel Analyzer:** cubre también los canales 12 y 13.
+
+## :test_tube: Qué está probado
+
+| Estado | Funciones |
+|---|---|
+| Confirmado en el equipo | Brillo, menús más rápidos y tema Abismo |
+| Instalado y arranca, falta revisarlo a fondo | Big Text |
+| Ejecutadas en el equipo, faltan pruebas de uso real | Las cuatro apps de la SD |
+| Compila, sin confirmar en uso real | Twin Detect, Tracker Detect, Jam Detect y los cambios de Sub-GHz |
+
+WiFi solo funciona en 2,4 GHz, así que ninguna herramienta ve redes de 5 GHz.
+
+## :package: Cómo instalar Bruce Abismo
+
+**Firmware.** Descarga el `.bin` de la última ejecución correcta de [Mi Bruce en Actions](https://github.com/djescalante/Firmware-Personalizado-fork-del-bruce-firmware-para-mi-lilygo-t-embed-CC1101-Plus/actions/workflows/mi_bruce.yml) (hace falta iniciar sesión en GitHub y se conserva 14 días), o compílalo:
+
+```sh
+git clone --recurse-submodules -b mi-bruce https://github.com/djescalante/Firmware-Personalizado-fork-del-bruce-firmware-para-mi-lilygo-t-embed-CC1101-Plus.git
+cd Firmware-Personalizado-fork-del-bruce-firmware-para-mi-lilygo-t-embed-CC1101-Plus
+pio run -e lilygo-t-embed-cc1101
+```
+
+> [!WARNING]
+> El `.bin` es una imagen completa. Grabarla en `0x0` borra el Launcher y los demás firmwares que tengas instalados. Haz antes una copia de la memoria flash.
+
+**Tema.** Copia la carpeta `Abismo` a la SD, elígela en Config > Display & UI > UI Theme y usa el diseño de menú Carousel.
+
+**Apps.** Copia los `.js` a la carpeta de scripts de la SD. Los pasos están en [LEEME.txt](./sd_files/apps_abismo/LEEME.txt).
+
+El instalador web y los enlaces que aparecen más abajo son los del Bruce original y no instalan Bruce Abismo.
+
+---
+
+_A partir de aquí sigue el README original de Bruce, el proyecto en el que se basa este fork. Todo el mérito de la base es de su equipo y colaboradores._
+
 ![Bruce Main Menu](./media/pictures/bruce_banner.jpg)
 
 # :shark: Bruce
