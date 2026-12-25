@@ -17,4 +17,5 @@ Mascota   Un pez que crece con cada red nueva que encuentras.
 
 Datos: carpeta AppsAbismo de la SD (registros .csv y ajustes .json).
 La imagen se detiene unos segundos en cada busqueda: Bruce no deja animar mientras busca.
+Al salir, el Bluetooth queda encendido: reinicia antes de usar los menus WiFi o Bluetooth de Bruce.
 Las apps solo escuchan. No atacan, no se conectan a redes y no transmiten codigos.

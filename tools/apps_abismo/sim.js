@@ -62,14 +62,15 @@ function simula(app, o) {
     };
     const clave = (r) => { if (!r || !r.path || !r.fs) throw new Error("ruta"); return r.fs + ":" + r.path; };
     let principal = null;
-    const pend = { ble: false };
+    const radio = { auto: true, wifi: false, t: -9999 };
     const g = {
         display: { width: () => W, height: () => H, createSprite: () => sprite },
         keyboard: { getNextPress: () => usa("n"), getPrevPress: () => usa("p"), getSelPress: () => usa("s"), getEscPress: () => usa("e"), keyboard: () => o.texto || "" },
         audio: { tone: (f, d, a) => { if (!(f > 0) || !(d > 0)) throw new Error("tono " + f); if (a !== true) throw new Error("tono bloqueante"); log.tonos++; } },
         led: { setColor: (r, gg, b) => log.led.push([t - 5000, r, gg, b]), off: () => {} },
-        wifi: { connected: () => false, disconnect: () => {}, scan: () => { log.escaneos++; pasa(2600, true); return o.wifi ? o.wifi(t - 5000) : []; } },
-        ble: { scan: (s) => { log.escaneos++; pend.ble = true; pasa(s * 1000, true); return o.ble ? o.ble(t - 5000) : []; }, stopAdvertise: () => { if (!pend.ble) throw new Error("BLE sin iniciar"); pend.ble = false; } },
+        // Fallos vistos en el equipo: apagar el Bluetooth reinicia, el WiFi sin soltar da 0 redes y las dos radios juntas agotan la memoria.
+        wifi: { connected: () => radio.auto, disconnect: () => { radio.auto = radio.wifi = false; radio.t = t; }, scan: () => { log.escaneos++; const mal = radio.auto || t - radio.t < 700; radio.wifi = true; pasa(2600, true); return mal || !o.wifi ? [] : o.wifi(t - 5000); } },
+        ble: { scan: (s) => { if (radio.auto || radio.wifi) throw new Error("BLE con el WiFi encendido"); log.escaneos++; pasa(s * 1000, true); return o.ble ? o.ble(t - 5000) : []; }, stopAdvertise: () => { const e = new Error("REINICIO"); log.errores.push("REINICIO"); throw e; } },
         subghz: { setFrequency: (f) => { log.frec = f; }, read: (s) => { pasa(s * 1000, true); return o.rf ? o.rf(t - 5000) : ""; }, readRaw: (s) => { const e = cola.findIndex((k) => k.k === "e" && k.t <= t + s * 1000); if (e >= 0) { const d = Math.max(1, cola[e].t - t + 1); pasa(d); return ""; } pasa(s * 1000, true); return o.raw ? o.raw(t - 5000) : ""; } },
         storage: {
             spaceSDCard: () => ({ total: 1000, used: 1, free: 999 }), mkdir: () => true,

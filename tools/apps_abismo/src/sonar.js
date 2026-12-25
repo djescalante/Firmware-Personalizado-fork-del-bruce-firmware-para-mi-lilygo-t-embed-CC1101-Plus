@@ -54,7 +54,7 @@ function envejece(tipo, desde) {
 function pingWifi() {
     var t = now(), r = buscaWifi();
     if (!r) {
-        nota = "WiFi no responde";
+        nota = "sin redes WiFi";
         return;
     }
     for (var i = 0; i < r.length; i++) {

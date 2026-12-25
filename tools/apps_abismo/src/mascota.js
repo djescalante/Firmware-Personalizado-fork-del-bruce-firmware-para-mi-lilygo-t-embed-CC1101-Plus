@@ -277,7 +277,6 @@ function caza() {
             if (sinNombre(d.name) && esRotativa(d.address)) continue;
             hallado.push(prueba("b" + d.address.toUpperCase(), 1, sinNombre(d.name) ? "un Bluetooth" : d.name));
         }
-        apagaBle();
     } else {
         r = buscaWifi();
         for (i = 0; r && i < r.length; i++) {
@@ -285,6 +284,7 @@ function caza() {
             hallado.push(prueba("w" + r[i].MAC.toUpperCase(), c.indexOf("OPEN") >= 0 ? 2 : c.indexOf("WPA3") >= 0 ? 3 : 0, r[i].SSID || "red oculta"));
         }
     }
+    var vacio = r ? "No encontró nada" : bt ? "El Bluetooth no responde" : "El WiFi no oye ninguna red";
     r = null;
     tCaza = now() + CADA;
     tVida = now();
@@ -308,7 +308,7 @@ function caza() {
     if (nuevas) {
         di(nuevas === 1 ? "¡Una red nueva!" : "¡" + nuevas + " redes nuevas!", 4000);
         guarda();
-    } else di(hallado.length ? "Solo hay sabores conocidos" : "No encontró nada", 3000);
+    } else di(hallado.length ? "Solo hay sabores conocidos" : vacio, 3000);
 }
 function crece() {
     var e = etapaDe(m.total);

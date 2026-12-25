@@ -302,45 +302,51 @@ function hace(ms) {
 }
 
 // ---- Sonido ----
-var SONIDO = true;
+var SONIDO = true, tSuena = 0;
 function pip(f, ms) {
-    if (SONIDO) audio.tone(f, ms, true);
+    if (!SONIDO) return;
+    tSuena = Math.max(tSuena, now()) + ms + 150;
+    audio.tone(f, ms, true);
 }
 
 // ---- Radios ----
 // Las busquedas de Bruce bloquean el script. Antes de cada una se limpia la memoria del
 // motor: si el recolector actuara a mitad de la busqueda podria perder la lista.
-var bleActivo = false;
-var wifiPrevio = wifi.connected();
+// Reglas medidas en el equipo (Bruce 3b342ec):
+// - ble.stopAdvertise() tras una busqueda reinicia Bruce: el Bluetooth no se apaga nunca.
+// - El WiFi se apaga antes de la primera busqueda (choca con la conexion automatica y da 0 redes)
+//   y despues de cada una, porque con las dos radios encendidas casi no queda memoria.
+var bleActivo = false, radioLista = false, tRadio = 0;
 
-function apagaBle() {
-    if (!bleActivo) return;
-    ble.stopAdvertise(); // apaga la pila Bluetooth
-    bleActivo = false;
-    delay(150);
+function sueltaWifi() {
+    wifi.disconnect();
+    tRadio = now();
 }
-function buscaWifi() {
-    if (bleActivo && device.getFreeHeapSize().ram_largest_free_block < 18000) apagaBle();
+function preparaRadio() {
+    if (!radioLista) sueltaWifi();
+    radioLista = true;
+    // Un sonido a medias tambien ocupa memoria interna.
+    while (now() - tRadio < 800 || now() < tSuena) espera(20);
     gc();
+}
+// Devuelve la lista, o null si la busqueda fallo (Bruce responde 0 redes cuando falla).
+function buscaWifi() {
     var r = null;
-    try {
-        r = wifi.scan();
-    } catch (e) {}
+    for (var i = 0; i < 2 && !r; i++) {
+        preparaRadio();
+        try {
+            r = wifi.scan();
+        } catch (e) {}
+        if (r && !(r.length > 0)) r = null;
+        sueltaWifi();
+    }
     tCuadro = now();
-    return r && r.length >= 0 ? r : null;
+    return r;
 }
 function buscaBle(seg) {
-    if (!bleActivo) {
-        var m = device.getFreeHeapSize();
-        if (m.ram_largest_free_block < 36000 || m.ram_free < 50000) {
-            wifi.disconnect();
-            delay(200);
-            m = device.getFreeHeapSize();
-            if (m.ram_largest_free_block < 18000 || m.ram_free < 30000) return null;
-        }
-    }
-    gc();
-    var r = null;
+    preparaRadio();
+    var m = device.getFreeHeapSize(), r = null;
+    if (m.ram_largest_free_block < 16000 || m.ram_free < 24000) return null;
     try {
         bleActivo = true;
         r = ble.scan(seg);
@@ -386,14 +392,12 @@ function arranca(principal, limpieza) {
         try {
             if (limpieza) limpieza();
         } catch (e2) {}
-        try {
-            apagaBle();
-            if (!wifiPrevio) wifi.disconnect();
-        } catch (e3) {}
         if (fallo) {
             console.log(fallo);
             aviso("La app se detuvo", fallo, ROJO);
         }
+        if (bleActivo)
+            aviso("Antes de seguir", "El Bluetooth queda encendido y ocupa memoria. Puedes abrir otra app Abismo, pero reinicia el equipo antes de usar los menús WiFi o Bluetooth de Bruce.", NARANJA);
         S.deleteSprite();
     });
 }
