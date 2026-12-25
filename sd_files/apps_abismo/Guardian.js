@@ -470,6 +470,8 @@ function alarma(niv, clave, titulo, texto) {
     avisado[clave] = 1;
     eventos.unshift({ niv: niv, clave: clave, t: titulo, x: texto, ms: now(), f: fecha() });
     if (eventos.length > 40) eventos.pop();
+    // El aviso nuevo entra el primero: la seleccion sigue en el que estaba.
+    if (sel >= 0) sel = sel + 1 < eventos.length ? sel + 1 : -1;
     anexa(REGISTRO, "fecha,nivel,aviso,detalle", csv(fecha()) + "," + csv(NIV[niv].n) + "," + csv(titulo) + "," + csv(texto));
     if (niv > nivel) {
         nivel = niv;

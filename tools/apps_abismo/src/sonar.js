@@ -241,7 +241,9 @@ function onda(texto, color) {
 }
 function ping() {
     nota = "";
-    var que = filtro ? filtro - 1 : [0, 1, 0, 1, 2][turno++ % 5];
+    // turno cuenta tambien con filtro: de el depende la pausa entre busquedas.
+    var que = [0, 1, 0, 1, 2][turno++ % 5];
+    if (filtro) que = filtro - 1;
     onda(que === 2 ? "433 MHz..." : TIPOS[que].n + "...", TIPOS[que].c);
     if (que === 0) pingWifi();
     else if (que === 1) pingBle(3);
@@ -320,13 +322,13 @@ function opciones() {
         filtro = (filtro + 1) % 4;
         elegido = "";
         tPing = -99999;
-        opciones();
+        return opciones();
     }
     if (o === 2) {
         SONIDO = !SONIDO;
         cfg.sonido = SONIDO;
         guardaJson("sonar.json", cfg);
-        opciones();
+        return opciones();
     }
     if (o === 3) {
         aviso(
