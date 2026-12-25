@@ -1,0 +1,21 @@
+APPS ABISMO PARA BRUCE (LilyGo T-Embed CC1101 Plus)
+
+Instalar
+1. En la SD, busca la carpeta "scripts", "BruceScripts" o "BruceJS". Si no hay ninguna, crea "BruceJS".
+   No crees otra si ya tienes una: Bruce solo mira la primera que encuentra.
+2. Copia ahi Sonar.js, Guardian.js, Estacion.js y Mascota.js.
+3. En el equipo abre el menu de scripts y elige una.
+
+Mandos: rueda para moverte, clic para el menu o elegir, boton lateral para volver.
+
+Sonar     Radar de WiFi, Bluetooth y Sub-GHz. Mas cerca del centro = mas senal. El angulo no
+          indica direccion: con una sola antena no se puede saber.
+Guardian  Aprende lo que hay a tu alrededor y avisa de redes clonadas, equipos nuevos y redes
+          que desaparecen. Solo WiFi de 2.4 GHz.
+Estacion  Lee sensores de temperatura y humedad de 433 MHz (tambien 315, 868 y 915).
+Mascota   Un pez que crece con cada red nueva que encuentras.
+
+Datos: carpeta AppsAbismo de la SD (registros .csv y ajustes .json).
+La imagen se detiene unos segundos en cada busqueda: Bruce no deja animar mientras busca.
+Al salir, el Bluetooth queda encendido: reinicia antes de usar los menus WiFi o Bluetooth de Bruce.
+Las apps solo escuchan. No atacan, no se conectan a redes y no transmiten codigos.
