@@ -63,6 +63,22 @@ bool BruceTheme::openThemeFile(FS *fs, String filepath, bool overwriteConfigSett
     };
 
     JsonObject _th = jsonDoc.as<JsonObject>();
+
+    // Start clean: whatever this theme doesn't define must not be inherited from the previous one
+    theme = themeInfo();
+
+    // Colors go first, transparent PNGs are cached already blended with the background color
+    if (overwriteConfigSettings) {
+        uint16_t _priColor = bruceConfig.priColor;
+        uint16_t _secColor = bruceConfig.secColor;
+        uint16_t _bgColor = bruceConfig.bgColor;
+
+        if (!_th["priColor"].isNull()) { _priColor = strtoul(_th["priColor"], nullptr, 16); }
+        if (!_th["secColor"].isNull()) { _secColor = strtoul(_th["secColor"], nullptr, 16); }
+        if (!_th["bgColor"].isNull()) { _bgColor = strtoul(_th["bgColor"], nullptr, 16); }
+        _setUiColor(_priColor, &_secColor, &_bgColor);
+    }
+
     for (auto &entry : entries) {
         if (!_th[entry.key].isNull()) {
             String path = baseThemePath + _th[entry.key].as<String>();
@@ -84,15 +100,6 @@ bool BruceTheme::openThemeFile(FS *fs, String filepath, bool overwriteConfigSett
     if (!_th["gifDuration"].isNull()) { theme.gifDuration = _th["gifDuration"].as<int>(); }
 
     if (overwriteConfigSettings) {
-        uint16_t _priColor = bruceConfig.priColor;
-        uint16_t _secColor = bruceConfig.secColor;
-        uint16_t _bgColor = bruceConfig.bgColor;
-
-        if (!_th["priColor"].isNull()) { _priColor = strtoul(_th["priColor"], nullptr, 16); }
-        if (!_th["secColor"].isNull()) { _secColor = strtoul(_th["secColor"], nullptr, 16); }
-        if (!_th["bgColor"].isNull()) { _bgColor = strtoul(_th["bgColor"], nullptr, 16); }
-        _setUiColor(_priColor, &_secColor, &_bgColor);
-
 #ifdef HAS_RGB_LED
         if (!_th["ledBright"].isNull()) { bruceConfig.ledBright = _th["ledBright"].as<int>(); }
         if (!_th["ledColor"].isNull()) { bruceConfig.ledColor = strtoul(_th["ledColor"], nullptr, 16); }

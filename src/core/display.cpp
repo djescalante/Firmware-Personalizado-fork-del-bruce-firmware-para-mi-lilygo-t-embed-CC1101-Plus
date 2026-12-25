@@ -2793,17 +2793,55 @@ static bool ensureTmpDir(FS &fs, const String &binPath) {
     return fs.mkdir(dir);
 }
 
-// Render a previously cached BIN (RGB565 LE with 2-byte width/height header)
-static bool drawPngBin(FS &fs, const String &binPath, int x, int y, bool center) {
+// Header of a cached BIN. It tells which PNG and background color the pixels were made from.
+struct PngBinHeader {
+    uint32_t magic;
+    uint32_t pngSize;
+    uint32_t pngTime;
+    uint16_t bgColor;
+    uint16_t w;
+    uint16_t h;
+    uint16_t reserved;
+};
+static const uint32_t PNG_BIN_MAGIC = 0x32425042; // "BPB2"
+
+static PngBinHeader pngBinHeaderFor(FS &fs, const String &pngPath) {
+    PngBinHeader header = {};
+    header.magic = PNG_BIN_MAGIC;
+    header.bgColor = bruceConfig.bgColor;
+    File png = fs.open(pngPath, FILE_READ);
+    if (png) {
+        header.pngSize = png.size();
+        header.pngTime = (uint32_t)png.getLastWrite();
+        png.close();
+    }
+    return header;
+}
+
+// Reads the header and leaves the file at the first pixel. False if the PNG or the background changed.
+static bool readPngBinHeader(File &f, const PngBinHeader &expected, PngBinHeader &header) {
+    if (f.read((uint8_t *)&header, sizeof(header)) != sizeof(header)) return false;
+    return header.magic == expected.magic && header.pngSize == expected.pngSize &&
+           header.pngTime == expected.pngTime && header.bgColor == expected.bgColor &&
+           f.size() == sizeof(header) + (size_t)header.w * header.h * sizeof(uint16_t);
+}
+
+// Render a previously cached BIN (PngBinHeader followed by RGB565 pixels)
+static bool
+drawPngBin(FS &fs, const String &binPath, const PngBinHeader &expected, int x, int y, bool center) {
     File f = fs.open(binPath, FILE_READ);
     if (!f) return false;
 
-    uint16_t w = 0, h = 0;
-    if (f.read((uint8_t *)&w, sizeof(uint16_t)) != sizeof(uint16_t) ||
-        f.read((uint8_t *)&h, sizeof(uint16_t)) != sizeof(uint16_t)) {
+    PngBinHeader header;
+    if (!readPngBinHeader(f, expected, header)) {
         f.close();
         return false;
     }
+    if (pngCacheOnly) { // only asked to verify it
+        f.close();
+        return true;
+    }
+    const uint16_t w = header.w, h = header.h;
 
     if (center) {
         x = x + (tftWidth - w) / 2;
@@ -2840,9 +2878,9 @@ bool drawPNG(FS &fs, const String &filename, int x, int y, bool center) {
     uint32_t dt = millis();
 
     String binPath = buildPngBinPath(filename);
+    PngBinHeader header = pngBinHeaderFor(fs, filename);
     if (fs.exists(binPath)) {
-        if (pngCacheOnly) return true; // cache already ready
-        if (drawPngBin(fs, binPath, x, y, center)) return true;
+        if (drawPngBin(fs, binPath, header, x, y, center)) return true;
         fs.remove(binPath); // stale cache, fall back to decode
     }
 
@@ -2878,10 +2916,9 @@ bool drawPNG(FS &fs, const String &filename, int x, int y, bool center) {
         if (ensureTmpDir(fs, binPath)) {
             binFile = fs.open(binPath, FILE_WRITE);
             if (binFile) {
-                uint16_t w = png->getWidth();
-                uint16_t h = png->getHeight();
-                binFile.write((uint8_t *)&w, sizeof(uint16_t));
-                binFile.write((uint8_t *)&h, sizeof(uint16_t));
+                header.w = png->getWidth();
+                header.h = png->getHeight();
+                binFile.write((uint8_t *)&header, sizeof(header));
                 pngBinOut = &binFile;
             }
         }
