@@ -53,7 +53,7 @@ WiFi solo funciona en 2,4 GHz, así que ninguna herramienta ve redes de 5 GHz.
 
 ## :package: Cómo instalar Bruce Abismo
 
-**Firmware.** Descarga el `.bin` de la última ejecución correcta de [Mi Bruce en Actions](https://github.com/djescalante/Firmware-Personalizado-fork-del-bruce-firmware-para-mi-lilygo-t-embed-CC1101-Plus/actions/workflows/mi_bruce.yml) (hace falta iniciar sesión en GitHub y se conserva 14 días), o compílalo:
+Descarga el `.bin` de la última ejecución correcta de [Mi Bruce en Actions](https://github.com/djescalante/Firmware-Personalizado-fork-del-bruce-firmware-para-mi-lilygo-t-embed-CC1101-Plus/actions/workflows/mi_bruce.yml) (hace falta iniciar sesión en GitHub y se conserva 14 días; viene en un `.zip` que debes descomprimir), o compílalo:
 
 ```sh
 git clone --recurse-submodules -b mi-bruce https://github.com/djescalante/Firmware-Personalizado-fork-del-bruce-firmware-para-mi-lilygo-t-embed-CC1101-Plus.git
@@ -61,8 +61,25 @@ cd Firmware-Personalizado-fork-del-bruce-firmware-para-mi-lilygo-t-embed-CC1101-
 pio run -e lilygo-t-embed-cc1101
 ```
 
+### Uno o varios firmwares con Launcher
+
+[Launcher](https://github.com/bmorcelli/Launcher), de [@bmorcelli](https://github.com/bmorcelli), permite tener uno o varios firmwares instalados en la T-Embed CC1101 y elegir cuál arrancar, mientras quepan en la memoria. Es un proyecto aparte de Bruce Abismo.
+
+1. Instala Launcher desde el navegador con [Launcher Flasher](https://bmorcelli.github.io/Launcher/). Este paso reemplaza lo que haya en el equipo, así que haz antes una copia si quieres conservarlo.
+2. Copia el `.bin` de Bruce Abismo a la SD, o súbelo desde la interfaz web de Launcher (WUI).
+3. Al encender, pulsa el centro de la rueda en la pantalla de inicio para entrar en Launcher, elige el `.bin` en SD e instálalo.
+4. Repite los pasos 2 y 3 con cada firmware que quieras añadir. Las particiones se gestionan en PMan.
+
+### Solo Bruce Abismo, por USB
+
+```sh
+esptool.py --port PUERTO write_flash 0x0 Bruce-lilygo-t-embed-cc1101.bin
+```
+
 > [!WARNING]
-> El `.bin` es una imagen completa. Grabarla en `0x0` borra el Launcher y los demás firmwares que tengas instalados. Haz antes una copia de la memoria flash.
+> El `.bin` es una imagen completa. Grabarla por USB en `0x0` borra Launcher y los demás firmwares que tengas instalados. Si usas Launcher, instala el `.bin` desde él. Haz antes una copia de la memoria flash.
+
+### Tema y apps
 
 **Tema.** Copia la carpeta `Abismo` a la SD, elígela en Config > Display & UI > UI Theme y usa el diseño de menú Carousel.
 
