@@ -7,4 +7,4 @@ Genera `sd_files/themes/Abismo`: 17 pantallas de 320x140, el arranque animado y 
 3. `python3 pack.py /tmp/abismo ../../sd_files/themes/Abismo` (necesita Pillow y numpy)
 4. `python3 sim.py ../.. ../../sd_files/themes/Abismo preview.png` simula la pantalla.
 
-Bruce guarda una copia de cada PNG en `Abismo/tmp`. Al actualizar el tema en el equipo hay que borrar esa carpeta, o seguirá mostrando las imágenes viejas.
+Bruce guarda una copia de cada PNG en `Abismo/tmp`. El firmware la rehace sola si cambia la imagen o el color de fondo. En versiones anteriores a ese arreglo hay que borrar la carpeta al actualizar el tema, o seguirá mostrando las imágenes viejas.
